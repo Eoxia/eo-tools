@@ -76,10 +76,10 @@ jQuery(document).ready(function($) {
 	function showFormDirty() {
 		$('.eo-lp-editor-status-text')
 			.text('Changements non enregistrés')
-			.css('color', '#2271b1');
+			.css('color', 'var(--eot-accent)');
 		$('#eo-lp-save-btn')
 			.removeClass('button-disabled')
-			.css('background-color', '#2271b1');
+			.css('background-color', '');
 	}
 
 	function showFormSaving() {
@@ -91,7 +91,7 @@ jQuery(document).ready(function($) {
 	function showFormSaved(msg) {
 		$('.eo-lp-editor-status-text')
 			.text(msg || 'Enregistré avec succès')
-			.css('color', '#10b981');
+			.css('color', 'var(--eot-success)');
 		$('#eo-lp-save-btn').css('background-color', '#cbd5e1'); // grey-out button
 	}
 
@@ -690,7 +690,7 @@ jQuery(document).ready(function($) {
 
 		// Clear status text
 		$('.eo-lp-editor-status-text').text('');
-		$('#eo-lp-save-btn').css('background-color', '#2271b1'); // reset color
+		$('#eo-lp-save-btn').css('background-color', ''); // reset color
 
 		// Scroll to panel and display it
 		$('.eo-lp-editor-panel').slideDown(300, function() {

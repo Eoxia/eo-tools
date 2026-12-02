@@ -3,20 +3,20 @@
  */
 
 .eo-mcp-admin-wrapper {
-	max-width: 960px;
+	max-width: 1180px;
 }
 
 .eo-mcp-intro {
 	font-size: 14px;
-	color: #475569;
+	color: var(--eot-muted);
 	max-width: 720px;
 }
 
 .eo-mcp-card {
 	background: #ffffff;
-	border: 1px solid #e2e8f0;
-	border-radius: 12px;
-	box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+	border: 1px solid var(--eot-border);
+	border-radius: var(--eot-radius);
+	box-shadow: var(--eot-shadow);
 	padding: 24px;
 	margin-top: 20px;
 }
@@ -34,11 +34,11 @@
 }
 
 .eo-mcp-step.is-current {
-	border-left-color: #6366f1;
+	border-left-color: var(--eot-accent);
 }
 
 .eo-mcp-step.is-done {
-	border-left-color: #10b981;
+	border-left-color: var(--eot-success);
 }
 
 .eo-mcp-step.is-locked {
@@ -58,7 +58,7 @@
 
 .eo-mcp-step-header p {
 	margin: 0;
-	color: #64748b;
+	color: var(--eot-muted);
 }
 
 .eo-mcp-step-number {
@@ -75,12 +75,12 @@
 }
 
 .eo-mcp-step.is-current .eo-mcp-step-number {
-	background: #6366f1;
+	background: var(--eot-accent);
 	color: #ffffff;
 }
 
 .eo-mcp-step.is-done .eo-mcp-step-number {
-	background: #10b981;
+	background: var(--eot-success);
 	color: #ffffff;
 }
 
@@ -138,7 +138,7 @@
 }
 
 .eo-mcp-empty p {
-	color: #64748b;
+	color: var(--eot-muted);
 }
 
 /* Clients */
@@ -154,19 +154,19 @@
 	align-items: center;
 	gap: 8px;
 	padding: 12px 14px;
-	border: 1px solid #e2e8f0;
+	border: 1px solid var(--eot-border);
 	border-radius: 8px;
 	cursor: pointer;
 	transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .eo-mcp-client:hover {
-	border-color: #6366f1;
+	border-color: var(--eot-accent);
 }
 
 .eo-mcp-client:has(input:checked) {
-	border-color: #6366f1;
-	background: #eef2ff;
+	border-color: var(--eot-accent);
+	background: var(--eot-accent-soft);
 }
 
 .eo-mcp-client.is-disabled {
@@ -184,7 +184,7 @@
 	padding: 1px 6px;
 	border-radius: 10px;
 	background: #e2e8f0;
-	color: #475569;
+	color: var(--eot-muted);
 }
 
 /* Connection result */
@@ -196,7 +196,7 @@
 
 .eo-mcp-code {
 	margin: 12px 0;
-	border: 1px solid #e2e8f0;
+	border: 1px solid var(--eot-border);
 	border-radius: 8px;
 	overflow: hidden;
 }
@@ -206,10 +206,10 @@
 	justify-content: space-between;
 	align-items: center;
 	padding: 6px 10px;
-	background: #f8fafc;
+	background: var(--eot-subtle);
 	border-bottom: 1px solid #e2e8f0;
 	font-size: 12px;
-	color: #475569;
+	color: var(--eot-muted);
 }
 
 .eo-mcp-code pre {
@@ -248,7 +248,7 @@
 	padding: 2px 8px;
 	border-radius: 10px;
 	background: #f1f5f9;
-	color: #64748b;
+	color: var(--eot-muted);
 }
 
 .eo-mcp-badge.is-success {
@@ -276,7 +276,7 @@
 
 .eo-mcp-abilities-toolbar p {
 	margin: 0;
-	color: #475569;
+	color: var(--eot-muted);
 }
 
 .eo-mcp-abilities-bulk {
@@ -316,12 +316,12 @@
 .eo-mcp-ability-title {
 	font-size: 14px;
 	font-weight: 600;
-	color: #0f172a;
+	color: var(--eot-text);
 }
 
 .eo-mcp-ability-description {
 	flex: 1;
-	color: #64748b;
+	color: var(--eot-muted);
 	line-height: 1.5;
 }
 
@@ -343,7 +343,7 @@
 
 .eo-mcp-ability-provider {
 	font-size: 11px;
-	color: #64748b;
+	color: var(--eot-muted);
 }
 
 h2.eo-mcp-group-title-ext {
@@ -402,14 +402,14 @@ h2.eo-mcp-group-title-ext {
 .eo-mcp-level-description {
 	flex: 1;
 	margin: 0;
-	color: #64748b;
+	color: var(--eot-muted);
 	line-height: 1.5;
 }
 
 .eo-mcp-level-count {
 	margin: 0;
 	font-weight: 600;
-	color: #0f172a;
+	color: var(--eot-text);
 }
 
 /* Switch */
@@ -434,7 +434,7 @@ h2.eo-mcp-group-title-ext {
 	position: absolute;
 	inset: 0;
 	border-radius: 22px;
-	background: #cbd5e1;
+	background: var(--eot-field-border);
 	transition: background 0.2s ease;
 }
 
@@ -451,7 +451,7 @@ h2.eo-mcp-group-title-ext {
 }
 
 .eo-mcp-switch input:checked + .eo-mcp-switch-slider {
-	background: #6366f1;
+	background: var(--eot-accent);
 }
 
 .eo-mcp-switch input:checked + .eo-mcp-switch-slider::before {
@@ -459,7 +459,7 @@ h2.eo-mcp-group-title-ext {
 }
 
 .eo-mcp-switch input:focus-visible + .eo-mcp-switch-slider {
-	outline: 2px solid #6366f1;
+	outline: 2px solid var(--eot-accent);
 	outline-offset: 2px;
 }
 
@@ -472,14 +472,14 @@ h2.eo-mcp-group-title-ext {
 
 .eo-mcp-client-subtitle {
 	font-size: 12px;
-	color: #64748b;
+	color: var(--eot-muted);
 }
 
 /* Instructions of the selected client */
 .eo-mcp-client-panel {
 	padding: 20px;
 	border-radius: 8px;
-	background: #f8fafc;
+	background: var(--eot-subtle);
 }
 
 .eo-mcp-client-steps {
@@ -529,7 +529,7 @@ h2.eo-mcp-group-title-ext {
 	margin-left: 4px;
 	padding: 0 6px;
 	border-radius: 9px;
-	background: #6366f1;
+	background: var(--eot-accent);
 	color: #ffffff;
 	font-size: 11px;
 	line-height: 18px;
@@ -599,7 +599,7 @@ h2.eo-mcp-group-title-ext {
 }
 
 .eo-mcp-snippet.is-active {
-	border-left-color: #10b981;
+	border-left-color: var(--eot-success);
 }
 
 .eo-mcp-snippet.is-waiting {
@@ -639,7 +639,7 @@ h2.eo-mcp-group-title-ext {
 
 .eo-mcp-snippet details:not(.eo-inline-confirm) summary {
 	cursor: pointer;
-	color: #2271b1;
+	color: var(--eot-accent);
 }
 
 .eo-mcp-snippet pre {
@@ -709,7 +709,7 @@ h2.eo-mcp-group-title-ext {
 .eo-mcp-ability-details-inner {
 	overflow: hidden;
 	font-size: 12px;
-	color: #64748b;
+	color: var(--eot-muted);
 }
 
 .eo-mcp-ability-details.is-open .eo-mcp-ability-details-inner {
@@ -876,3 +876,28 @@ h2.eo-mcp-group-title-ext {
 .eo-inline-confirm-panel .eo-mcp-inline-error {
 	color: #b32d2e;
 }
+
+/* Shared interface (admin-ui.css): no extra space under the tabs. */
+.eo-mcp-steps > .eo-mcp-card:first-child,
+.eo-mcp-abilities-toolbar {
+	margin-top: 0;
+}
+
+.eo-mcp-step-header h2,
+.eo-mcp-group-title {
+	font-weight: 600;
+}
+
+.eo-mcp-code pre,
+.eo-mcp-snippet pre {
+	border-radius: 0;
+	background: #1e1e1e;
+}
+
+.eo-mcp-snippet pre {
+	border-radius: var(--eot-radius-small);
+}
+
+.eo-mcp-risk.is-read { background: #e7f0fd; color: #1d4ed8; }
+.eo-mcp-risk.is-write { background: #fcf9e8; color: #8a6d00; }
+.eo-mcp-risk.is-sensitive { background: #fcf0f1; color: #b32d2e; }

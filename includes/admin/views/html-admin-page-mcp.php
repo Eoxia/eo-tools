@@ -5,6 +5,7 @@
  * @package EoTools
  */
 
+use EoTools\Includes\Admin\Eotools_Admin_Ui;
 use EoTools\Includes\Admin\Eotools_Mcp_Page;
 use EoTools\Includes\Mcp\Eotools_Mcp_Abilities;
 use EoTools\Includes\Mcp\Eotools_Mcp_Adapter;
@@ -34,39 +35,38 @@ $pending_styles     = current_user_can( Eotools_Mcp_Styles::CAPABILITY ) ? Eotoo
 $ai_drafts          = Eotools_Mcp_Ai_Drafts::get_waiting();
 $pending_seo        = Eotools_Mcp_Seo_Changes::get_all_for_user();
 $pending_ext        = Eotools_Mcp_Proposal_Types::get_all_pending();
-$pending_count      = count( $ai_drafts ) + count( $pending_proposals ) + count( $pending_templates ) + ( $pending_styles ? 1 : 0 ) + count( $pending_seo ) + Eotools_Mcp_Proposal_Types::count_pending( $pending_ext );
-$waiting_snippets   = Eotools_Mcp_Snippets::user_can() ? Eotools_Mcp_Snippets::count_waiting() : 0;
-$waiting_elevations = Eotools_Mcp_Elevation::user_can() ? count( Eotools_Mcp_Elevation::get_by_status( Eotools_Mcp_Elevation::STATUS_PENDING ) ) : 0;
+$mcp_counts         = Eotools_Admin_Ui::mcp_counts();
+$pending_count      = $mcp_counts['pending'];
+$waiting_snippets   = $mcp_counts['snippets'];
+$waiting_elevations = $mcp_counts['elevations'];
 $manual_url         = is_multisite() ? network_admin_url( 'plugin-install.php?s=mcp-adapter&tab=search&type=term' ) : admin_url( 'plugin-install.php?s=mcp-adapter&tab=search&type=term' );
-?>
-<div class="wrap eo-mcp-admin-wrapper">
-	<h1><?php esc_html_e( 'MCP – Connecter votre IA', 'eo-tools' ); ?></h1>
-	<p class="eo-mcp-intro"><?php esc_html_e( 'Connectez votre assistant IA (Claude, ChatGPT, Cursor…) à votre site WordPress pour qu\'il puisse lire, rédiger et auditer vos contenus.', 'eo-tools' ); ?></p>
 
-	<h2 class="nav-tab-wrapper">
-		<a href="?page=eo-tools-mcp&tab=setup" class="nav-tab <?php echo 'setup' === $active_tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Mise en place', 'eo-tools' ); ?></a>
-		<a href="?page=eo-tools-mcp&tab=abilities" class="nav-tab <?php echo 'abilities' === $active_tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Abilities', 'eo-tools' ); ?></a>
-		<a href="?page=eo-tools-mcp&tab=snippets" class="nav-tab <?php echo 'snippets' === $active_tab ? 'nav-tab-active' : ''; ?>">
-			<?php esc_html_e( 'Snippets', 'eo-tools' ); ?>
-			<?php if ( $waiting_snippets ) : ?>
-				<span class="eo-mcp-count"><?php echo esc_html( $waiting_snippets ); ?></span>
-			<?php endif; ?>
-		</a>
-		<a href="?page=eo-tools-mcp&tab=proposals" class="nav-tab <?php echo 'proposals' === $active_tab ? 'nav-tab-active' : ''; ?>">
-			<?php esc_html_e( 'À valider', 'eo-tools' ); ?>
-			<?php if ( $pending_count ) : ?>
-				<span class="eo-mcp-count"><?php echo esc_html( $pending_count ); ?></span>
-			<?php endif; ?>
-		</a>
-		<?php if ( Eotools_Mcp_Elevation::user_can() ) : ?>
-			<a href="?page=eo-tools-mcp&tab=elevation" class="nav-tab <?php echo 'elevation' === $active_tab ? 'nav-tab-active' : ''; ?>">
-				<?php esc_html_e( 'Autorisations', 'eo-tools' ); ?>
-				<?php if ( $waiting_elevations ) : ?>
-					<span class="eo-mcp-count"><?php echo esc_html( $waiting_elevations ); ?></span>
-				<?php endif; ?>
-			</a>
-		<?php endif; ?>
-	</h2>
+$mcp_tabs = array(
+	'setup'     => array( 'label' => __( 'Mise en place', 'eo-tools' ) ),
+	'abilities' => array( 'label' => __( 'Abilities', 'eo-tools' ) ),
+	'snippets'  => array(
+		'label' => __( 'Snippets', 'eo-tools' ),
+		'count' => $waiting_snippets,
+	),
+	'proposals' => array(
+		'label' => __( 'À valider', 'eo-tools' ),
+		'count' => $pending_count,
+	),
+);
+if ( Eotools_Mcp_Elevation::user_can() ) {
+	$mcp_tabs['elevation'] = array(
+		'label' => __( 'Autorisations', 'eo-tools' ),
+		'count' => $waiting_elevations,
+	);
+}
+if ( ! isset( $mcp_tabs[ $active_tab ] ) ) {
+	$active_tab = 'setup';
+}
+?>
+<div class="wrap eot-app eo-mcp-admin-wrapper">
+	<?php Eotools_Admin_Ui::header( Eotools_Mcp_Page::PAGE_SLUG, __( 'MCP – Connecter votre IA', 'eo-tools' ), __( 'Connectez votre assistant IA (Claude, ChatGPT, Cursor…) à votre site WordPress pour qu\'il puisse lire, rédiger et auditer vos contenus.', 'eo-tools' ) ); ?>
+
+	<?php Eotools_Admin_Ui::subnav( Eotools_Mcp_Page::PAGE_SLUG, $mcp_tabs, $active_tab, __( 'Sections du MCP', 'eo-tools' ) ); ?>
 
 	<?php if ( 'elevation' === $active_tab && Eotools_Mcp_Elevation::user_can() ) : ?>
 

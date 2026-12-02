@@ -110,12 +110,8 @@ $pages_data = array(
 );
 ?>
 
-<div class="wrap eo-landing-pages-admin-wrapper">
-	<h1 class="wp-heading-inline"><?php esc_html_e( 'EO Blocks - Pages d\'atterrissage', 'eo-tools' ); ?></h1>
-	<p class="description" style="margin: 8px 0 20px 0; font-size: 14px;">
-		<?php esc_html_e( 'Contrôlez ce que voient vos visiteurs lorsque votre site est en construction, en maintenance, ou lorsqu\'ils rencontrent des erreurs.', 'eo-tools' ); ?>
-	</p>
-	<hr class="wp-header-end">
+<div class="wrap eot-app eo-landing-pages-admin-wrapper">
+	<?php \EoTools\Includes\Admin\Eotools_Admin_Ui::header( 'eo-tools-landing-pages', __( 'Pages d\'atterrissage', 'eo-tools' ), __( 'Contrôlez ce que voient vos visiteurs lorsque votre site est en construction, en maintenance, ou lorsqu\'ils rencontrent des erreurs.', 'eo-tools' ) ); ?>
 
 	<!-- Grille des modes de pages -->
 	<div class="eo-lp-grid">
@@ -141,12 +137,12 @@ $pages_data = array(
 					<h3 class="eo-lp-card-title"><?php echo esc_html( $page['title'] ); ?></h3>
 					<p class="eo-lp-card-desc"><?php echo esc_html( $page['desc'] ); ?></p>
 					<?php if ( 'login' === $key || 'register' === $key ) : ?>
-						<div class="eo-lp-card-sub-toggle" style="margin-top: 15px; display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px dashed #e2e8f0;">
+						<div class="eo-lp-card-sub-toggle" style="margin-top: 15px; display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--eot-border);">
 							<label class="eo-lp-switch" style="width: 34px; height: 18px;">
 								<input type="checkbox" class="eo-lp-email-filter-toggle" <?php checked( !empty( $page['config']['email_filtering_active'] ) ); ?> style="width:0; height:0; opacity:0;" />
 								<span class="eo-lp-slider" style="border-radius: 18px;"></span>
 							</label>
-							<span style="font-size: 11px; font-weight: 600; color: #64748b;">
+							<span style="font-size: 11px; font-weight: 600; color: var(--eot-muted);">
 								<?php esc_html_e( 'Filtrage e-mails', 'eo-tools' ); ?>
 							</span>
 						</div>
@@ -192,25 +188,25 @@ $pages_data = array(
 						<p class="description"><?php esc_html_e( 'Description ou informations affichées sous le titre (accepte le code HTML basique).', 'eo-tools' ); ?></p>
 					</div>
 					
-					<div class="eo-lp-form-group eo-lp-form-login-hint" style="display: none; background: #e0f2fe; color: #0369a1; padding: 12px; border-radius: 6px; border-left: 4px solid #0284c7;">
+					<div class="eo-lp-form-group eo-lp-form-login-hint" style="display: none; background: var(--eot-accent-soft); color: var(--eot-text); padding: 12px; border-radius: var(--eot-radius-small); border-left: 4px solid var(--eot-accent);">
 						<span class="dashicons dashicons-info" style="vertical-align: middle; margin-right: 4px;"></span>
 						<?php esc_html_e( 'Le formulaire de connexion standard WordPress sécurisé sera automatiquement intégré en dessous du texte.', 'eo-tools' ); ?>
 					</div>
 
-					<div class="eo-lp-form-group eo-lp-form-404-hint" style="display: none; background: #fee2e2; color: #b91c1c; padding: 12px; border-radius: 6px; border-left: 4px solid #ef4444;">
+					<div class="eo-lp-form-group eo-lp-form-404-hint" style="display: none; background: #fcf0f1; color: var(--eot-text); padding: 12px; border-radius: var(--eot-radius-small); border-left: 4px solid var(--eot-error);">
 						<span class="dashicons dashicons-info" style="vertical-align: middle; margin-right: 4px;"></span>
 						<?php esc_html_e( 'Un bouton "Retour à l\'accueil" redirigeant vers le site sera automatiquement affiché en dessous du texte.', 'eo-tools' ); ?>
 					</div>
 
-					<div class="eo-lp-form-group eo-lp-form-register-hint" style="display: none; background: #dcfce7; color: #166534; padding: 12px; border-radius: 6px; border-left: 4px solid #22c55e;">
+					<div class="eo-lp-form-group eo-lp-form-register-hint" style="display: none; background: #edfaef; color: var(--eot-text); padding: 12px; border-radius: var(--eot-radius-small); border-left: 4px solid var(--eot-success);">
 						<span class="dashicons dashicons-info" style="vertical-align: middle; margin-right: 4px;"></span>
 						<?php esc_html_e( 'Un formulaire d\'inscription simplifié (E-mail uniquement) sera automatiquement affiché. L\'identifiant sera généré à partir de l\'e-mail.', 'eo-tools' ); ?>
 					</div>
 
-					<div id="eo-lp-register-success-action-group" style="display: none; margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
+					<div id="eo-lp-register-success-action-group" style="display: none; margin-top: 20px; border-top: 1px solid var(--eot-border); padding-top: 20px;">
 						<div class="eo-lp-form-group">
 							<label for="eo-lp-form-success-action" style="font-weight: 600; display: block; margin-bottom: 8px;"><?php esc_html_e( 'Action après l\'inscription (Page d\'attente)', 'eo-tools' ); ?></label>
-							<select id="eo-lp-form-success-action" name="success_action" style="width: 100%; max-width: 400px; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">
+							<select id="eo-lp-form-success-action" name="success_action" style="width: 100%; max-width: 400px;">
 								<option value="none"><?php esc_html_e( 'Formulaire de connexion (Classique)', 'eo-tools' ); ?></option>
 								<option value="timer"><?php esc_html_e( 'Minuteur simple', 'eo-tools' ); ?></option>
 								<option value="tictactoe"><?php esc_html_e( 'Mini-jeu : Morpion (Tic-Tac-Toe)', 'eo-tools' ); ?></option>
@@ -220,19 +216,19 @@ $pages_data = array(
 						</div>
 					</div>
 
-					<div id="eo-lp-login-security-section" style="display: none; margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
-						<h3 style="margin-top: 0; font-size: 16px; color: #1e293b; display: flex; align-items: center; gap: 8px;">
+					<div id="eo-lp-login-security-section" style="display: none; margin-top: 20px; border-top: 1px solid var(--eot-border); padding-top: 20px;">
+						<h3 style="margin-top: 0; font-size: 16px; color: var(--eot-text); display: flex; align-items: center; gap: 8px;">
 							<span class="dashicons dashicons-shield"></span>
 							<?php esc_html_e( 'Sécurité & Filtrage', 'eo-tools' ); ?>
 						</h3>
 						
-						<div id="eo-lp-register-inherit-group" style="display: none; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+						<div id="eo-lp-register-inherit-group" style="display: none; background: #fcf9e8; border: 1px solid #f0e2a8; border-radius: var(--eot-radius); padding: 16px; margin-bottom: 20px;">
 							<div style="display: flex; align-items: center; justify-content: space-between;">
 								<div style="flex: 1;">
-									<span style="font-weight: 600; font-size: 13px; color: #92400e;">
+									<span style="font-weight: 600; font-size: 13px; color: #8a6d00;">
 										<?php esc_html_e( 'Hériter des règles de sécurité de la Connexion', 'eo-tools' ); ?>
 									</span>
-									<p class="description" style="margin-top: 4px; margin-bottom: 0; color: #b45309;">
+									<p class="description" style="margin-top: 4px; margin-bottom: 0; color: #8a6d00;">
 										<?php esc_html_e( 'Si activé, l\'inscription utilisera exactement les mêmes règles d\'e-mail et d\'IP configurées pour la page de connexion. Désactivez pour personnaliser.', 'eo-tools' ); ?>
 									</p>
 								</div>
@@ -244,16 +240,16 @@ $pages_data = array(
 						</div>
 
 						<div id="eo-lp-security-settings-wrapper">
-							<div id="eo-lp-register-inherit-banner" style="display: none; background: #e0f2fe; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px; margin-bottom: 20px; color: #0369a1; font-size: 13px;">
+							<div id="eo-lp-register-inherit-banner" style="display: none; background: var(--eot-accent-soft); border: 1px solid var(--eot-border); border-radius: var(--eot-radius); padding: 12px; margin-bottom: 20px; color: var(--eot-text); font-size: 13px;">
 								<span class="dashicons dashicons-lock" style="vertical-align: middle; margin-right: 4px;"></span>
 								Paramètres en mode lecture seule (hérités). 
-								<a href="#" id="eo-lp-link-to-login" style="color: #0284c7; font-weight: 600; text-decoration: underline;">Modifier les paramètres de la Connexion</a>
+								<a href="#" id="eo-lp-link-to-login" style="color: var(--eot-accent); font-weight: 600; text-decoration: underline;">Modifier les paramètres de la Connexion</a>
 							</div>
 							
 							<!-- Filtrage E-mails -->
-							<div class="eo-lp-security-box" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+							<div class="eo-lp-security-box" style="background: var(--eot-subtle); border: 1px solid var(--eot-border); border-radius: var(--eot-radius); padding: 16px; margin-bottom: 20px;">
 								<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-									<span style="font-weight: 600; font-size: 13px; color: #334155;">
+									<span style="font-weight: 600; font-size: 13px; color: var(--eot-text);">
 										<?php esc_html_e( 'Activer le filtrage par adresse e-mail', 'eo-tools' ); ?>
 									</span>
 									<label class="eo-lp-switch">
@@ -280,8 +276,8 @@ $pages_data = array(
 								</div>
 								<input type="hidden" id="eo-lp-email-rules" name="email_rules" value="" />
 
-								<div class="eo-lp-email-test-wrapper" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #e2e8f0; display: flex; align-items: center; gap: 10px;">
-									<span style="font-size: 12px; font-weight: 600; color: #475569; min-width: 120px;">
+								<div class="eo-lp-email-test-wrapper" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--eot-border); display: flex; align-items: center; gap: 10px;">
+									<span style="font-size: 12px; font-weight: 600; color: var(--eot-muted); min-width: 120px;">
 										<?php esc_html_e( 'Tester une adresse :', 'eo-tools' ); ?>
 									</span>
 									<div style="position: relative; flex: 1; display: flex; align-items: center; gap: 10px;">
@@ -293,8 +289,8 @@ $pages_data = array(
 						</div>
 
 						<!-- Filtrage IP -->
-						<div class="eo-lp-security-box" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
-							<h4 style="margin-top: 0; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: #334155;">
+						<div class="eo-lp-security-box" style="background: var(--eot-subtle); border: 1px solid var(--eot-border); border-radius: var(--eot-radius); padding: 16px; margin-bottom: 20px;">
+							<h4 style="margin-top: 0; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--eot-text);">
 								<?php esc_html_e( 'Contrôle d\'accès par adresses IP / CIDR', 'eo-tools' ); ?>
 							</h4>
 							<p class="description" style="margin-bottom: 12px;">
@@ -302,7 +298,7 @@ $pages_data = array(
 							</p>
 							
 							<div class="eo-lp-ip-rules-container">
-								<table class="wp-list-table widefat fixed striped eo-lp-ip-rules-table" style="margin-bottom: 12px; border-radius: 6px; overflow: hidden; border: 1px solid #cbd5e1;">
+								<table class="wp-list-table widefat fixed striped eo-lp-ip-rules-table" style="margin-bottom: 12px;">
 									<thead>
 										<tr>
 											<th style="width: 50%; font-weight: 600; padding: 8px 10px;"><?php esc_html_e( 'Adresse IP / CIDR', 'eo-tools' ); ?></th>
@@ -327,7 +323,7 @@ $pages_data = array(
 											<option value="block"><?php esc_html_e( 'Bloquer (Block)', 'eo-tools' ); ?></option>
 										</select>
 									</div>
-									<button type="button" id="eo-lp-add-ip-rule-btn" class="button button-secondary" style="height: 32px; line-height: 30px;">
+									<button type="button" id="eo-lp-add-ip-rule-btn" class="button button-secondary">
 										<?php esc_html_e( 'Ajouter', 'eo-tools' ); ?>
 									</button>
 								</div>
@@ -338,9 +334,9 @@ $pages_data = array(
 						</div> <!-- End security settings wrapper -->
 
 						<!-- Limite des logs -->
-						<div class="eo-lp-security-box eo-lp-logs-box" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+						<div class="eo-lp-security-box eo-lp-logs-box" style="background: var(--eot-subtle); border: 1px solid var(--eot-border); border-radius: var(--eot-radius); padding: 16px; margin-bottom: 20px;">
 							<div style="display: flex; align-items: center; justify-content: space-between;">
-								<span style="font-weight: 600; font-size: 13px; color: #334155;">
+								<span style="font-weight: 600; font-size: 13px; color: var(--eot-text);">
 									<?php esc_html_e( 'Seuil de purge automatique des logs', 'eo-tools' ); ?>
 								</span>
 								<input type="number" id="eo-lp-log-limit" name="log_limit" min="1" max="100000" style="width: 100px; height: 32px;" value="1000" />
@@ -351,13 +347,13 @@ $pages_data = array(
 						</div>
 
 						<!-- Journal de connexion -->
-						<div class="eo-lp-security-box eo-lp-logs-box" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px;">
+						<div class="eo-lp-security-box eo-lp-logs-box" style="background: #fff; border: 1px solid var(--eot-border); border-radius: var(--eot-radius); padding: 16px;">
 							<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-								<h4 style="margin: 0; font-size: 14px; font-weight: 600; color: #1e293b;">
+								<h4 style="margin: 0; font-size: 14px; font-weight: 600; color: var(--eot-text);">
 									<?php esc_html_e( 'Journal des tentatives de connexion', 'eo-tools' ); ?>
 								</h4>
 								<span style="position: relative; display: inline-block;">
-									<button type="button" id="eo-lp-clear-logs-btn" class="button button-link-delete" style="color: #d63638; text-decoration: none;" aria-expanded="false" aria-controls="eo-lp-clear-logs-confirm">
+									<button type="button" id="eo-lp-clear-logs-btn" class="button button-link-delete" aria-expanded="false" aria-controls="eo-lp-clear-logs-confirm">
 										<span class="dashicons dashicons-trash" style="vertical-align: middle; font-size: 16px;"></span>
 										<?php esc_html_e( 'Vider le journal', 'eo-tools' ); ?>
 									</button>
@@ -370,7 +366,7 @@ $pages_data = array(
 							</div>
 							<p id="eo-lp-clear-logs-feedback" role="status" style="margin: 0 0 12px;" hidden></p>
 							
-							<div class="eo-lp-logs-table-wrapper" style="max-height: 300px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px;">
+							<div class="eo-lp-logs-table-wrapper" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--eot-border); border-radius: var(--eot-radius-small);">
 								<table class="wp-list-table widefat fixed striped eo-lp-logs-table" style="border: none;">
 									<thead>
 										<tr>
@@ -383,7 +379,7 @@ $pages_data = array(
 									</thead>
 									<tbody id="eo-lp-logs-tbody">
 										<tr>
-											<td colspan="5" style="text-align: center; padding: 20px; color: #64748b;">
+											<td colspan="5" style="text-align: center; padding: 20px; color: var(--eot-muted);">
 												<?php esc_html_e( 'Chargement des données...', 'eo-tools' ); ?>
 											</td>
 										</tr>
@@ -398,7 +394,7 @@ $pages_data = array(
 				<div class="eo-lp-editor-col-right">
 					<div class="eo-lp-form-group">
 						<label for="eo-lp-form-style"><?php esc_html_e( 'Style esthétique', 'eo-tools' ); ?></label>
-						<select id="eo-lp-form-style" name="style" style="width: 100%; height: 35px;">
+						<select id="eo-lp-form-style" name="style" style="width: 100%;">
 							<option value="minimalist"><?php esc_html_e( 'Minimaliste Moderne', 'eo-tools' ); ?></option>
 							<option value="gradient"><?php esc_html_e( 'Dégradé Premium', 'eo-tools' ); ?></option>
 							<option value="glassmorphism"><?php esc_html_e( 'Effet Verre (Glassmorphism)', 'eo-tools' ); ?></option>

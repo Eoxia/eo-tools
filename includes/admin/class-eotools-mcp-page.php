@@ -148,7 +148,8 @@ class Eotools_Mcp_Page {
 			return;
 		}
 
-		wp_enqueue_style( 'eo-tools-mcp-admin-css', EO_TOOLS_URL . 'assets/css/mcp-admin.css', array(), EO_TOOLS_VERSION );
+		Eotools_Admin_Ui::enqueue();
+		wp_enqueue_style( 'eo-tools-mcp-admin-css', EO_TOOLS_URL . 'assets/css/mcp-admin.css', array( 'eo-tools-admin-ui' ), EO_TOOLS_VERSION );
 		wp_enqueue_script( 'eo-tools-mcp-admin-js', EO_TOOLS_URL . 'assets/js/mcp-admin.js', array( 'jquery' ), EO_TOOLS_VERSION, true );
 
 		$server_name = sanitize_title( get_bloginfo( 'name' ) );
