@@ -403,3 +403,117 @@
 .eo-lp-card-sub-toggle .eo-lp-switch input:checked + .eo-lp-slider:before {
 	transform: translateX(16px) !important;
 }
+
+/* ---------- Shared interface (admin-ui.css), same look as EO SEO ---------- */
+
+.eo-landing-pages-admin-wrapper.eot-app {
+	max-width: 1180px;
+	margin: 0;
+}
+
+.eot-app .eo-lp-grid {
+	gap: 20px;
+	margin-bottom: 20px;
+}
+
+.eot-app .eo-lp-card {
+	padding: 20px 24px;
+	border-color: var(--eot-border);
+	border-radius: var(--eot-radius);
+	box-shadow: var(--eot-shadow);
+	transition: border-color 0.15s;
+}
+
+.eot-app .eo-lp-card:hover {
+	transform: none;
+	border-color: var(--eot-accent);
+	box-shadow: var(--eot-shadow);
+}
+
+.eot-app .eo-lp-card::before { height: 3px; background: transparent; }
+.eot-app .eo-lp-card.active::before { background: var(--eot-success); }
+.eot-app .eo-lp-card.eo-status-coming-soon.active::before,
+.eot-app .eo-lp-card.eo-status-maintenance.active::before { background: var(--eot-warning); }
+.eot-app .eo-lp-card.eo-status-login.active::before,
+.eot-app .eo-lp-card.eo-status-404.active::before { background: var(--eot-success); }
+
+.eot-app .eo-lp-card-header { margin-bottom: 16px; }
+
+.eot-app .eo-lp-card-icon,
+.eot-app .eo-lp-card.active .eo-lp-card-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 9px;
+	background: var(--eot-accent-soft);
+	color: var(--eot-accent);
+	font-size: 20px;
+}
+
+/* Every switch uses the accent, like EO SEO. */
+.eot-app .eo-lp-slider { background-color: var(--eot-field-border); }
+
+.eot-app .eo-lp-switch input:checked + .eo-lp-slider,
+.eot-app .eo-lp-card[class*="eo-status-"] input:checked + .eo-lp-slider { background-color: var(--eot-accent); }
+
+.eot-app .eo-lp-switch input:focus-visible + .eo-lp-slider { outline: 2px solid var(--eot-accent); outline-offset: 2px; }
+
+.eot-app .eo-lp-toggle-label,
+.eot-app .eo-lp-card[class*="eo-status-"] .eo-lp-toggle-label.active { color: var(--eot-muted); font-size: 11px; letter-spacing: 0.04em; }
+.eot-app .eo-lp-card[class*="eo-status-"] .eo-lp-toggle-label.active { color: var(--eot-accent); }
+
+.eot-app .eo-lp-card-title { font-size: 15px; font-weight: 600; color: var(--eot-text); }
+.eot-app .eo-lp-card-desc { color: var(--eot-muted); }
+.eot-app .eo-lp-card-body { margin-bottom: 20px; }
+
+.eot-app .eo-lp-card-footer .button {
+	height: auto !important;
+	min-height: 32px;
+	padding: 4px 12px !important;
+	font-size: 12px !important;
+	line-height: 1.4 !important;
+}
+
+/* Editor panel */
+.eot-app .eo-lp-editor-panel {
+	margin-top: 0;
+	border-color: var(--eot-border);
+	border-radius: var(--eot-radius);
+	box-shadow: var(--eot-shadow);
+}
+
+.eot-app .eo-lp-editor-header,
+.eot-app .eo-lp-editor-footer { background: var(--eot-subtle); border-color: var(--eot-border); }
+.eot-app .eo-lp-editor-footer { position: sticky; bottom: 0; z-index: 5; }
+.eot-app .eo-lp-editor-title { font-size: 16px; font-weight: 600; color: var(--eot-text); }
+.eot-app .eo-lp-editor-icon { color: var(--eot-accent); }
+.eot-app .eo-lp-editor-close-btn { color: var(--eot-muted); }
+.eot-app .eo-lp-editor-close-btn:hover { color: var(--eot-text); }
+
+.eot-app .eo-lp-editor-col-right {
+	background: var(--eot-subtle);
+	border-color: var(--eot-border);
+	border-radius: var(--eot-radius);
+}
+
+.eot-app .eo-lp-form-group label { font-weight: 500; font-size: 14px; color: var(--eot-text); }
+
+.eot-app .eo-lp-form-group input[type="text"]:focus,
+.eot-app .eo-lp-form-group textarea:focus,
+.eot-app .eo-lp-form-group select:focus { border-color: var(--eot-accent); box-shadow: 0 0 0 1px var(--eot-accent); }
+
+.eot-app .eo-lp-color-picker-wrapper {
+	height: 36px;
+	border-color: var(--eot-field-border);
+	border-radius: var(--eot-radius-small);
+	box-shadow: none;
+}
+
+.eot-app .eo-lp-color-picker-wrapper:focus-within { border-color: var(--eot-accent); box-shadow: 0 0 0 1px var(--eot-accent); }
+.eot-app .eo-lp-color-picker-wrapper input[type="text"] { min-height: 0; border-radius: 0; }
+
+.eot-app .eo-lp-ip-add-controls input,
+.eot-app .eo-lp-ip-add-controls select,
+.eot-app .eo-lp-email-test-wrapper input { height: auto !important; }

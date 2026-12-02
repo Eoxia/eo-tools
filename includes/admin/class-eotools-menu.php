@@ -342,6 +342,16 @@ class Eotools_Menu {
 			81
 		);
 
+		// First submenu: the dashboard (instead of a duplicate "EO Tools" entry).
+		add_submenu_page(
+			'eo-tools',
+			__( 'Tableau de bord', 'eo-tools' ),
+			__( 'Tableau de bord', 'eo-tools' ),
+			'manage_options',
+			'eo-tools',
+			[ $this, 'main_page_view' ]
+		);
+
 		// Submenu pointing to Landing Pages manager
 		add_submenu_page(
 			'eo-tools',
@@ -374,12 +384,70 @@ class Eotools_Menu {
 	}
 
 	public function main_page_view() {
-		echo '<div class="wrap"><h1>' . esc_html__( 'EO Tools', 'eo-tools' ) . '</h1><p>' . esc_html__( 'Bienvenue dans EO Tools. Sélectionnez un outil dans le menu de gauche.', 'eo-tools' ) . '</p></div>';
+		$tools = $this->get_dashboard_data();
+		include EO_TOOLS_PATH . 'includes/admin/views/html-admin-page-dashboard.php';
+	}
+
+	/**
+	 * State of each tool, shown on the dashboard.
+	 *
+	 * @return array{mcp: array, landing: array, cookies: array, errors_404: int}
+	 */
+	private function get_dashboard_data() {
+		global $wpdb;
+
+		$landing_labels   = array(
+			'coming_soon' => __( 'Prochainement', 'eo-tools' ),
+			'maintenance' => __( 'Maintenance', 'eo-tools' ),
+			'login'       => __( 'Connexion', 'eo-tools' ),
+			'register'    => __( 'Inscription', 'eo-tools' ),
+			'404'         => __( 'Page 404', 'eo-tools' ),
+		);
+		$landing_settings = get_option( 'eo_tools_landing_pages_settings', array() );
+		$landing_active   = array();
+		foreach ( $landing_labels as $key => $label ) {
+			if ( ! empty( $landing_settings[ $key ]['active'] ) ) {
+				$landing_active[ $key ] = $label;
+			}
+		}
+
+		$cookies_settings = get_option( 'eo_tools_cookies_settings', array() );
+
+		$table_404  = $wpdb->prefix . 'eotools_404_logs';
+		$errors_404 = 0;
+		if ( $table_404 === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_404 ) ) ) ) {
+			$errors_404 = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT COUNT(DISTINCT url) FROM {$table_404} WHERE created_at >= %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from the prefix.
+					wp_date( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS )
+				)
+			);
+		}
+
+		return array(
+			'mcp'        => array(
+				'adapter_ready' => \EoTools\Includes\Mcp\Eotools_Mcp_Adapter::STATUS_ACTIVE === \EoTools\Includes\Mcp\Eotools_Mcp_Adapter::get_status(),
+				'connections'   => count( \EoTools\Includes\Mcp\Eotools_Mcp_Connections::get_all() ),
+				'counts'        => Eotools_Admin_Ui::mcp_counts(),
+			),
+			'landing'    => array(
+				'active' => $landing_active,
+				'urgent' => isset( $landing_active['maintenance'] ) || isset( $landing_active['coming_soon'] ),
+			),
+			'cookies'    => array(
+				'active' => ! empty( $cookies_settings['active'] ),
+			),
+			'errors_404' => $errors_404,
+		);
 	}
 
 	public function enqueue_admin_assets( $hook ) {
+		if ( Eotools_Admin_Ui::is_ui_screen( $hook ) ) {
+			Eotools_Admin_Ui::enqueue();
+		}
+
 		if ( strpos( $hook, 'eo-tools-landing-pages' ) !== false ) {
-			wp_enqueue_style( 'eo-tools-landing-pages-admin-css', EO_TOOLS_URL . 'assets/css/landing-pages-admin.css', array(), time() );
+			wp_enqueue_style( 'eo-tools-landing-pages-admin-css', EO_TOOLS_URL . 'assets/css/landing-pages-admin.css', array( 'eo-tools-admin-ui' ), time() );
 			wp_enqueue_script( 'eo-tools-landing-pages-admin-js', EO_TOOLS_URL . 'assets/js/landing-pages-admin.js', array( 'jquery' ), time(), true );
 
 			wp_localize_script( 'eo-tools-landing-pages-admin-js', 'eoToolsLandingPagesAdmin', array(
