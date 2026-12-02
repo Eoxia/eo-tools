@@ -64,9 +64,7 @@ if ( ! isset( $mcp_tabs[ $active_tab ] ) ) {
 }
 ?>
 <div class="wrap eot-app eo-mcp-admin-wrapper">
-	<?php Eotools_Admin_Ui::header( Eotools_Mcp_Page::PAGE_SLUG, __( 'MCP – Connecter votre IA', 'eo-tools' ), __( 'Connectez votre assistant IA (Claude, ChatGPT, Cursor…) à votre site WordPress pour qu\'il puisse lire, rédiger et auditer vos contenus.', 'eo-tools' ) ); ?>
-
-	<?php Eotools_Admin_Ui::subnav( Eotools_Mcp_Page::PAGE_SLUG, $mcp_tabs, $active_tab, __( 'Sections du MCP', 'eo-tools' ) ); ?>
+	<?php Eotools_Admin_Ui::header( __( 'MCP – Connectez votre IA', 'eo-tools' ), __( 'Connectez votre assistant IA (Claude, ChatGPT, Cursor…) à votre site WordPress pour qu\'il puisse lire, rédiger et auditer vos contenus.', 'eo-tools' ), $mcp_tabs, Eotools_Mcp_Page::PAGE_SLUG, $active_tab ); ?>
 
 	<?php if ( 'elevation' === $active_tab && Eotools_Mcp_Elevation::user_can() ) : ?>
 

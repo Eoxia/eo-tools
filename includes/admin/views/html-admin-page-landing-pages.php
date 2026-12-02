@@ -111,7 +111,7 @@ $pages_data = array(
 ?>
 
 <div class="wrap eot-app eo-landing-pages-admin-wrapper">
-	<?php \EoTools\Includes\Admin\Eotools_Admin_Ui::header( 'eo-tools-landing-pages', __( 'Pages d\'atterrissage', 'eo-tools' ), __( 'Contrôlez ce que voient vos visiteurs lorsque votre site est en construction, en maintenance, ou lorsqu\'ils rencontrent des erreurs.', 'eo-tools' ) ); ?>
+	<?php \EoTools\Includes\Admin\Eotools_Admin_Ui::header( __( 'Pages d\'atterrissage', 'eo-tools' ), __( 'Contrôlez ce que voient vos visiteurs lorsque votre site est en construction, en maintenance, ou lorsqu\'ils rencontrent des erreurs.', 'eo-tools' ) ); ?>
 
 	<!-- Grille des modes de pages -->
 	<div class="eo-lp-grid">

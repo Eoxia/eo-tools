@@ -87,38 +87,6 @@ class Eotools_Admin_Ui {
 	}
 
 	/**
-	 * Screens of the navigation.
-	 *
-	 * @return array<string, array{label: string, count: int}> Keyed by page slug.
-	 */
-	public static function screens() {
-		$counts = self::mcp_counts();
-
-		return array(
-			'eo-tools'                   => array(
-				'label' => __( 'Tableau de bord', 'eo-tools' ),
-				'count' => 0,
-			),
-			Eotools_Mcp_Page::PAGE_SLUG  => array(
-				'label' => __( 'MCP', 'eo-tools' ),
-				'count' => $counts['pending'] + $counts['snippets'] + $counts['elevations'],
-			),
-			'eo-tools-landing-pages'     => array(
-				'label' => __( 'Pages d\'atterrissage', 'eo-tools' ),
-				'count' => 0,
-			),
-			'eo-tools-404-errors'        => array(
-				'label' => __( '404-Erreur', 'eo-tools' ),
-				'count' => 0,
-			),
-			'eo-tools-cookies'           => array(
-				'label' => __( 'Gestion des cookies', 'eo-tools' ),
-				'count' => 0,
-			),
-		);
-	}
-
-	/**
 	 * URL of an EO Tools screen.
 	 *
 	 * @param string $slug Page slug.
@@ -130,37 +98,18 @@ class Eotools_Admin_Ui {
 	}
 
 	/**
-	 * Prints the header of a screen.
+	 * Prints the header of a screen: top bar, then title and introduction.
 	 *
-	 * @param string $current Current page slug.
+	 * The tools of EO Tools are unrelated, so the top bar does not link them together:
+	 * it only shows the tabs of the current screen when it has some (MCP).
+	 *
 	 * @param string $title   Title of the screen.
 	 * @param string $intro   Short introduction.
-	 */
-	public static function header( $current, $title, $intro = '' ) {
-		$screens = current_user_can( 'manage_options' ) ? self::screens() : array();
-		include EO_TOOLS_PATH . 'includes/admin/views/partials/html-admin-header.php';
-	}
-
-	/**
-	 * Prints a secondary navigation (tabs of a screen) as a segmented control.
-	 *
-	 * @param string $page    Page slug.
-	 * @param array  $tabs    Tabs: slug => array{label: string, count?: int}.
+	 * @param array  $tabs    Tabs of the screen: slug => array{label: string, count?: int}. Empty: no navigation.
+	 * @param string $page    Page slug the tabs belong to.
 	 * @param string $current Current tab.
-	 * @param string $label   Accessible name of the navigation.
 	 */
-	public static function subnav( $page, $tabs, $current, $label ) {
-		?>
-		<nav class="eot-subnav" aria-label="<?php echo esc_attr( $label ); ?>">
-			<?php foreach ( $tabs as $slug => $tab ) : ?>
-				<a href="<?php echo esc_url( self::page_url( $page, array( 'tab' => $slug ) ) ); ?>" class="eot-subnav__link<?php echo $slug === $current ? ' is-current' : ''; ?>"<?php echo $slug === $current ? ' aria-current="page"' : ''; ?>>
-					<?php echo esc_html( $tab['label'] ); ?>
-					<?php if ( ! empty( $tab['count'] ) ) : ?>
-						<span class="eot-count"><?php echo esc_html( number_format_i18n( $tab['count'] ) ); ?></span>
-					<?php endif; ?>
-				</a>
-			<?php endforeach; ?>
-		</nav>
-		<?php
+	public static function header( $title, $intro = '', $tabs = array(), $page = '', $current = '' ) {
+		include EO_TOOLS_PATH . 'includes/admin/views/partials/html-admin-header.php';
 	}
 }

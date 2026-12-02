@@ -18,7 +18,7 @@ $eot_mcp_counts = $tools['mcp']['counts'];
 $eot_waiting    = $eot_mcp_counts['pending'] + $eot_mcp_counts['snippets'] + $eot_mcp_counts['elevations'];
 ?>
 <div class="wrap eot-app">
-	<?php Eotools_Admin_Ui::header( 'eo-tools', __( 'Tableau de bord', 'eo-tools' ), __( 'Les outils d\'EO Tools et leur état sur ce site.', 'eo-tools' ) ); ?>
+	<?php Eotools_Admin_Ui::header( __( 'Tableau de bord', 'eo-tools' ), __( 'Les outils d\'EO Tools et leur état sur ce site.', 'eo-tools' ) ); ?>
 
 	<div class="eot-grid eot-grid--stats">
 		<a class="eot-card eot-stat" href="<?php echo esc_url( Eotools_Admin_Ui::page_url( Eotools_Mcp_Page::PAGE_SLUG, array( 'tab' => 'proposals' ) ) ); ?>">
@@ -49,7 +49,7 @@ $eot_waiting    = $eot_mcp_counts['pending'] + $eot_mcp_counts['snippets'] + $eo
 		<section class="eot-card eot-tool">
 			<div class="eot-tool__head">
 				<span class="eot-tool__icon dashicons dashicons-admin-plugins" aria-hidden="true"></span>
-				<h3 class="eot-card__title"><?php esc_html_e( 'MCP – Connecter votre IA', 'eo-tools' ); ?></h3>
+				<h3 class="eot-card__title"><?php esc_html_e( 'MCP – Connectez votre IA', 'eo-tools' ); ?></h3>
 			</div>
 			<p><?php esc_html_e( 'Votre assistant IA (Claude, ChatGPT…) lit, rédige et audite vos contenus. Tout ce qu\'il change sur le site en ligne attend votre validation.', 'eo-tools' ); ?></p>
 			<div class="eot-tool__foot">

@@ -110,34 +110,6 @@
 
 .eot-app .wp-header-end { margin: 0; }
 
-/* Secondary navigation (tabs of a screen) */
-.eot-subnav {
-	display: inline-flex;
-	flex-wrap: wrap;
-	gap: 2px;
-	margin: 0 0 20px;
-	padding: 3px;
-	background: var(--eot-subtle);
-	border: 1px solid var(--eot-border);
-	border-radius: 9px;
-}
-
-.eot-subnav__link {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	padding: 6px 14px;
-	border-radius: 6px;
-	color: var(--eot-muted);
-	font-weight: 500;
-	text-decoration: none;
-}
-
-.eot-subnav__link:hover,
-.eot-subnav__link:focus { color: var(--eot-text); box-shadow: none; }
-.eot-subnav__link:focus-visible { outline: 2px solid var(--eot-accent); }
-.eot-subnav__link.is-current { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); color: var(--eot-text); }
-
 /* ---------- Cards and grids ---------- */
 
 .eot-card {
