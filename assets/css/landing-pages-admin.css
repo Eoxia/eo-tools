@@ -677,3 +677,204 @@
 .eot-app .eo-lp-model .eot-card__head {
 	margin-bottom: 4px;
 }
+
+/* ------------------------------------------------------------------
+ * "Apparence" panel of the login and registration screens
+ * ------------------------------------------------------------------ */
+.eot-app .eo-lp-style-panel {
+	margin: 0 0 24px;
+	padding: 20px 24px 24px;
+}
+
+.eo-lp-style-panel[hidden] {
+	display: none;
+}
+
+.eo-lp-style-panel__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 12px;
+}
+
+.eo-lp-style-panel__head h2 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 16px;
+}
+
+.eo-lp-style-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+	gap: 32px;
+	align-items: start;
+}
+
+.eo-lp-style-fields > .description {
+	margin: 0 0 16px;
+}
+
+.eo-lp-style-field {
+	margin: 0 0 16px;
+	padding: 0;
+	border: 0;
+}
+
+.eo-lp-style-field > label,
+.eo-lp-style-field > legend,
+.eo-lp-style-css > summary {
+	display: block;
+	margin-bottom: 6px;
+	font-weight: 600;
+	font-size: 13px;
+}
+
+.eo-lp-style-field fieldset label,
+.eo-lp-style-field > label:has(input[type="radio"]) {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-right: 16px;
+	font-weight: 400;
+}
+
+.eo-lp-style-field input[type="range"] {
+	width: 100%;
+	max-width: 280px;
+}
+
+.eo-lp-style-hint {
+	display: block;
+	margin-top: 4px;
+	color: var(--eot-muted, #646970);
+	font-size: 12px;
+}
+
+.eo-lp-style-hint code {
+	font-size: 11px;
+}
+
+.eo-lp-style-css > summary {
+	cursor: pointer;
+}
+
+.eo-lp-style-css textarea {
+	width: 100%;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 12px;
+}
+
+.eo-lp-style-actions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 8px;
+	padding-top: 16px;
+	border-top: 1px solid var(--eot-border, #dcdcde);
+}
+
+/* Preview: same variables and look as assets/css/login-screen.css */
+.eo-lp-style-preview-wrap {
+	position: sticky;
+	top: 48px;
+}
+
+.eo-lp-style-preview-label {
+	display: block;
+	margin-bottom: 6px;
+	color: var(--eot-muted, #646970);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.eo-lp-style-preview {
+	--eo-login-accent: #3858e9;
+	--eo-login-accent-text: #fff;
+	--eo-login-card: #fff;
+	--eo-login-text: #1d2327;
+	--eo-login-card-radius: 24px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 36px 24px;
+	border-radius: 12px;
+	background-color: var(--eo-login-accent);
+	background-image:
+		radial-gradient(circle at 12% 15%, rgba(255, 255, 255, 0.22) 0, transparent 32%),
+		radial-gradient(circle at 85% 85%, rgba(255, 255, 255, 0.14) 0, transparent 38%),
+		linear-gradient(140deg, var(--eo-login-accent) 0%, color-mix(in srgb, var(--eo-login-accent) 55%, #000) 100%);
+}
+
+.eo-lp-style-preview.is-solid {
+	background-image: none;
+}
+
+.eo-lp-style-preview__card {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 230px;
+	padding: 22px 20px 16px;
+	border-radius: calc(var(--eo-login-card-radius) * 0.6);
+	background: var(--eo-login-card);
+	color: var(--eo-login-text);
+	box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+}
+
+.eo-lp-style-preview__site {
+	margin-bottom: 12px;
+	color: var(--eo-login-accent);
+	font-size: 15px;
+	text-align: center;
+}
+
+.eo-lp-style-preview__label {
+	margin-bottom: 4px;
+	font-size: 10px;
+	font-weight: 600;
+}
+
+.eo-lp-style-preview__input {
+	height: 24px;
+	margin-bottom: 10px;
+	border: 1px solid color-mix(in srgb, var(--eo-login-text) 18%, var(--eo-login-card));
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--eo-login-text) 4%, var(--eo-login-card));
+}
+
+.eo-lp-style-preview__button {
+	padding: 7px;
+	border-radius: 7px;
+	background: var(--eo-login-accent);
+	color: var(--eo-login-accent-text);
+	font-size: 11px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.eo-lp-style-preview__links {
+	margin-top: 10px;
+	color: color-mix(in srgb, var(--eo-login-text) 72%, var(--eo-login-card));
+	font-size: 10px;
+	text-align: center;
+}
+
+.eo-lp-style-preview-open {
+	display: inline-block;
+	margin-top: 8px;
+	font-size: 12px;
+}
+
+@media (max-width: 960px) {
+	.eo-lp-style-layout {
+		grid-template-columns: 1fr;
+	}
+
+	.eo-lp-style-preview-wrap {
+		position: static;
+	}
+}

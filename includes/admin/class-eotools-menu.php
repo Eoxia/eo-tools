@@ -467,6 +467,10 @@ class Eotools_Menu {
 					'ipInvalid'   => __( 'Le format de l\'adresse IP ou CIDR est invalide (ex : 192.168.1.1 ou 192.168.1.0/24).', 'eo-tools' ),
 				),
 			) );
+
+			// "Apparence" panel of the login screens: native color picker.
+			wp_enqueue_style( 'wp-color-picker' );
+			wp_enqueue_script( 'eo-tools-login-style-admin-js', EO_TOOLS_URL . 'assets/js/login-style-admin.js', array( 'jquery', 'wp-color-picker' ), EO_TOOLS_VERSION, true );
 		}
 
 		if ( strpos( $hook, 'eo-tools-cookies' ) !== false ) {

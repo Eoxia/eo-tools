@@ -156,6 +156,9 @@ $pages_data = array(
 						<button type="button" class="button eo-lp-edit-btn eo-lp-icon-btn" data-type="<?php echo esc_attr( $key ); ?>" title="<?php esc_attr_e( 'Sécurité', 'eo-tools' ); ?>" aria-label="<?php esc_attr_e( 'Sécurité', 'eo-tools' ); ?>">
 							<span class="dashicons dashicons-shield" aria-hidden="true"></span>
 						</button>
+						<button type="button" class="button eo-lp-style-btn eo-lp-icon-btn" aria-controls="eo-lp-style-panel" title="<?php esc_attr_e( 'Apparence', 'eo-tools' ); ?>" aria-label="<?php esc_attr_e( 'Apparence', 'eo-tools' ); ?>">
+							<span class="dashicons dashicons-art" aria-hidden="true"></span>
+						</button>
 					<?php endif; ?>
 					<a href="<?php echo esc_url( $preview_url ); ?>" target="_blank" class="button eo-lp-preview-btn eo-lp-icon-btn" title="<?php esc_attr_e( 'Prévisualiser', 'eo-tools' ); ?>" aria-label="<?php esc_attr_e( 'Prévisualiser', 'eo-tools' ); ?>">
 						<span class="dashicons dashicons-visibility" aria-hidden="true"></span>
@@ -357,6 +360,109 @@ $pages_data = array(
 				<button type="submit" id="eo-lp-save-btn" class="button button-primary button-large">
 					<?php esc_html_e( 'Enregistrer les paramètres', 'eo-tools' ); ?>
 				</button>
+			</div>
+		</form>
+	</div>
+
+	<!-- Apparence des écrans de connexion et d'inscription (wp-login.php) -->
+	<?php
+	$login_style  = Eotools_Login_Screen::get_style();
+	$theme_accent = Eotools_Login_Screen::get_theme_accent();
+	$style_saved  = isset( $_GET['eo_login_style'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+	?>
+	<div id="eo-lp-style-panel" class="eo-lp-style-panel eot-card" <?php echo $style_saved ? '' : 'hidden'; ?>>
+		<div class="eo-lp-style-panel__head">
+			<h2>
+				<span class="dashicons dashicons-art" aria-hidden="true"></span>
+				<?php esc_html_e( 'Apparence des pages de connexion et d\'inscription', 'eo-tools' ); ?>
+			</h2>
+			<button type="button" class="eo-lp-editor-close-btn eo-lp-style-close" aria-label="<?php esc_attr_e( 'Fermer', 'eo-tools' ); ?>">&times;</button>
+		</div>
+
+		<?php if ( $style_saved ) : ?>
+			<div class="notice notice-success inline"><p><?php esc_html_e( 'Apparence enregistrée.', 'eo-tools' ); ?></p></div>
+		<?php endif; ?>
+
+		<form class="eo-lp-style-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="<?php echo esc_attr( Eotools_Login_Screen::STYLE_ACTION ); ?>" />
+			<?php wp_nonce_field( Eotools_Login_Screen::STYLE_ACTION ); ?>
+
+			<div class="eo-lp-style-layout">
+				<div class="eo-lp-style-fields">
+					<p class="description"><?php esc_html_e( 'Les deux pages partagent la même apparence. Laissez une couleur vide pour reprendre celle de votre thème.', 'eo-tools' ); ?></p>
+
+					<div class="eo-lp-style-field">
+						<label for="eo-login-style-accent"><?php esc_html_e( 'Couleur principale (fond et bouton)', 'eo-tools' ); ?></label>
+						<input type="text" id="eo-login-style-accent" class="eo-lp-color" name="eo_login_style[accent]" value="<?php echo esc_attr( $login_style['accent'] ); ?>" data-var="--eo-login-accent" data-fallback="<?php echo esc_attr( $theme_accent ? $theme_accent : '#3858e9' ); ?>" />
+						<span class="eo-lp-style-hint">
+							<?php
+							echo $theme_accent
+								/* translators: %s: color code. */
+								? esc_html( sprintf( __( 'Vide : couleur du thème (%s).', 'eo-tools' ), $theme_accent ) )
+								: esc_html__( 'Vide : bleu par défaut, votre thème ne définit pas de couleur de bouton.', 'eo-tools' );
+							?>
+						</span>
+					</div>
+
+					<div class="eo-lp-style-field">
+						<label for="eo-login-style-accent-text"><?php esc_html_e( 'Texte du bouton', 'eo-tools' ); ?></label>
+						<input type="text" id="eo-login-style-accent-text" class="eo-lp-color" name="eo_login_style[accent_text]" value="<?php echo esc_attr( $login_style['accent_text'] ); ?>" data-var="--eo-login-accent-text" data-fallback="auto" />
+						<span class="eo-lp-style-hint"><?php esc_html_e( 'Vide : blanc ou noir selon la couleur principale.', 'eo-tools' ); ?></span>
+					</div>
+
+					<fieldset class="eo-lp-style-field">
+						<legend><?php esc_html_e( 'Fond de la page', 'eo-tools' ); ?></legend>
+						<label><input type="radio" name="eo_login_style[background]" value="gradient" <?php checked( 'gradient', $login_style['background'] ); ?> /> <?php esc_html_e( 'Dégradé', 'eo-tools' ); ?></label>
+						<label><input type="radio" name="eo_login_style[background]" value="solid" <?php checked( 'solid', $login_style['background'] ); ?> /> <?php esc_html_e( 'Couleur unie', 'eo-tools' ); ?></label>
+					</fieldset>
+
+					<div class="eo-lp-style-field">
+						<label for="eo-login-style-card"><?php esc_html_e( 'Fond de la carte', 'eo-tools' ); ?></label>
+						<input type="text" id="eo-login-style-card" class="eo-lp-color" name="eo_login_style[card]" value="<?php echo esc_attr( $login_style['card'] ); ?>" data-var="--eo-login-card" data-default-color="#ffffff" />
+					</div>
+
+					<div class="eo-lp-style-field">
+						<label for="eo-login-style-text"><?php esc_html_e( 'Texte de la carte', 'eo-tools' ); ?></label>
+						<input type="text" id="eo-login-style-text" class="eo-lp-color" name="eo_login_style[text]" value="<?php echo esc_attr( $login_style['text'] ); ?>" data-var="--eo-login-text" data-default-color="#1d2327" />
+					</div>
+
+					<div class="eo-lp-style-field">
+						<label for="eo-login-style-radius"><?php esc_html_e( 'Arrondi de la carte', 'eo-tools' ); ?> <output for="eo-login-style-radius"><?php echo esc_html( $login_style['radius'] ); ?></output> px</label>
+						<input type="range" id="eo-login-style-radius" name="eo_login_style[radius]" min="0" max="40" step="2" value="<?php echo esc_attr( $login_style['radius'] ); ?>" />
+					</div>
+
+					<?php if ( current_user_can( 'edit_css' ) ) : ?>
+						<details class="eo-lp-style-field eo-lp-style-css" <?php echo '' !== $login_style['css'] ? 'open' : ''; ?>>
+							<summary><?php esc_html_e( 'CSS personnalisé', 'eo-tools' ); ?></summary>
+							<textarea id="eo-login-style-css" name="eo_login_style[css]" rows="6" spellcheck="false" placeholder="body.login { --eo-login-card-radius: 8px; }"><?php echo esc_textarea( $login_style['css'] ); ?></textarea>
+							<p class="eo-lp-style-hint">
+								<?php esc_html_e( 'Ajouté après les styles d\'EO Tools, uniquement sur ces deux pages. Variables disponibles :', 'eo-tools' ); ?>
+								<code>--eo-login-accent</code> <code>--eo-login-accent-text</code> <code>--eo-login-card</code> <code>--eo-login-text</code> <code>--eo-login-card-radius</code> <code>--eo-login-radius</code> <code>--eo-login-font</code>
+							</p>
+						</details>
+					<?php endif; ?>
+				</div>
+
+				<div class="eo-lp-style-preview-wrap">
+					<span class="eo-lp-style-preview-label"><?php esc_html_e( 'Aperçu', 'eo-tools' ); ?></span>
+					<div class="eo-lp-style-preview <?php echo 'solid' === $login_style['background'] ? 'is-solid' : ''; ?>" aria-hidden="true">
+						<div class="eo-lp-style-preview__card">
+							<strong class="eo-lp-style-preview__site"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></strong>
+							<span class="eo-lp-style-preview__label"><?php esc_html_e( 'Identifiant ou adresse e-mail', 'eo-tools' ); ?></span>
+							<span class="eo-lp-style-preview__input"></span>
+							<span class="eo-lp-style-preview__label"><?php esc_html_e( 'Mot de passe', 'eo-tools' ); ?></span>
+							<span class="eo-lp-style-preview__input"></span>
+							<span class="eo-lp-style-preview__button"><?php esc_html_e( 'Se connecter', 'eo-tools' ); ?></span>
+							<span class="eo-lp-style-preview__links"><?php esc_html_e( 'Mot de passe oublié ?', 'eo-tools' ); ?></span>
+						</div>
+					</div>
+					<a class="eo-lp-style-preview-open" href="<?php echo esc_url( Eotools_Login_Screen::get_preview_url( 'login' ) ); ?>" target="_blank"><?php esc_html_e( 'Voir la vraie page (après enregistrement)', 'eo-tools' ); ?></a>
+				</div>
+			</div>
+
+			<div class="eo-lp-style-actions">
+				<button type="submit" class="button button-primary"><?php esc_html_e( 'Enregistrer l\'apparence', 'eo-tools' ); ?></button>
+				<button type="submit" name="reset" value="1" class="button button-link"><?php esc_html_e( 'Revenir aux couleurs du thème', 'eo-tools' ); ?></button>
 			</div>
 		</form>
 	</div>

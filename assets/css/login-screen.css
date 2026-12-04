@@ -2,15 +2,23 @@
  * EO Tools: native wp-login.php screens (login, registration, lost
  * password) dressed with the site's accent color. The forms are untouched:
  * only their look changes. Values come from custom properties set inline
- * from theme.json (see Eotools_Login_Screen::enqueue_styles()).
+ * from theme.json or from the EO Tools "Apparence" panel (see
+ * Eotools_Login_Screen::enqueue_styles()).
+ *
+ * Variables: --eo-login-accent, --eo-login-accent-text, --eo-login-card,
+ * --eo-login-text, --eo-login-card-radius, --eo-login-radius, --eo-login-font.
  */
 
 body.login {
 	--eo-login-accent: #3858e9;
 	--eo-login-accent-text: #fff;
 	--eo-login-on-bg: #fff;
+	--eo-login-card: #fff;
 	--eo-login-text: #1d2327;
-	--eo-login-muted: #50575e;
+	--eo-login-muted: color-mix(in srgb, var(--eo-login-text) 72%, var(--eo-login-card));
+	--eo-login-field: color-mix(in srgb, var(--eo-login-text) 4%, var(--eo-login-card));
+	--eo-login-line: color-mix(in srgb, var(--eo-login-text) 18%, var(--eo-login-card));
+	--eo-login-card-radius: 24px;
 	--eo-login-radius: 12px;
 	display: flex;
 	flex-direction: column;
@@ -34,8 +42,9 @@ body.login #login {
 	width: min(410px, calc(100vw - 32px));
 	margin: 40px auto 16px;
 	padding: 40px 36px 28px;
-	border-radius: 24px;
-	background: #fff;
+	border-radius: var(--eo-login-card-radius);
+	background: var(--eo-login-card);
+	color: var(--eo-login-text);
 	box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
@@ -77,7 +86,8 @@ body.login h1 a {
 	margin: 0 0 16px;
 	border-radius: 12px;
 	box-shadow: none;
-	background: #f6f7f7;
+	background: var(--eo-login-field);
+	color: var(--eo-login-text);
 }
 
 .login .message,
@@ -107,9 +117,10 @@ body.login h1 a {
 .login input[type="password"] {
 	min-height: 46px;
 	padding: 6px 14px;
-	border: 1px solid #dcdcde;
+	border: 1px solid var(--eo-login-line);
 	border-radius: 10px;
-	background: #f6f7f7;
+	background: var(--eo-login-field);
+	color: var(--eo-login-text);
 	box-shadow: none;
 	font-size: 16px;
 	transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
@@ -121,7 +132,7 @@ body.login h1 a {
 .login input[type="password"]:focus {
 	border-color: var(--eo-login-accent);
 	outline: none;
-	background: #fff;
+	background: var(--eo-login-card);
 	box-shadow: 0 0 0 4px color-mix(in srgb, var(--eo-login-accent) 20%, transparent);
 }
 
@@ -235,6 +246,18 @@ body.login h1 a {
 	body.login #login {
 		margin-top: 24px;
 		padding: 28px 22px 22px;
-		border-radius: 20px;
+		border-radius: min(var(--eo-login-card-radius), 20px);
 	}
+}
+
+/* Plain background (Apparence panel) */
+body.login.eo-login-bg-solid {
+	background-image: none;
+}
+
+.login .forgetmenot label,
+.login .description,
+.login p.reset-pass,
+.login #reg_passmail {
+	color: var(--eo-login-muted);
 }
