@@ -57,6 +57,7 @@ class Eotools_Mcp_Abilities {
 			'settings' => __( 'Réglages WordPress', 'eo-tools' ),
 			'users'    => __( 'Utilisateurs', 'eo-tools' ),
 			'cookies'  => __( 'Cookies', 'eo-tools' ),
+			'landing'  => __( 'Pages d\x27atterrissage', 'eo-tools' ),
 		);
 
 		/**
@@ -159,6 +160,9 @@ class Eotools_Mcp_Abilities {
 			'eo-tools/create-user'             => __( 'Demande la création d\'un compte (éditeur au maximum), créé seulement après votre validation.', 'eo-tools' ),
 			'eo-tools/scan-cookies'            => __( 'Scanne les cookies du site avec le gestionnaire de cookies d\'EO Tools et les ajoute à la liste.', 'eo-tools' ),
 			'eo-tools/update-cookies'          => __( 'Modifie la liste des cookies affichée aux visiteurs et enregistre sa validation dans le rapport de consentements.', 'eo-tools' ),
+			'eo-tools/get-landing-pages'       => __( 'Lit les pages d\x27atterrissage : modes actifs, modèles à modifier, apparence de la connexion, pages Linktree.', 'eo-tools' ),
+			'eo-tools/update-landing-pages'    => __( 'Active ou désactive Maintenance, Prochainement, 404, connexion et inscription, et règle les couleurs de la connexion (anciennes valeurs gardées).', 'eo-tools' ),
+			'eo-tools/create-page-from-model'  => __( 'Crée un brouillon de page Linktree à compléter.', 'eo-tools' ),
 		);
 	}
 
@@ -284,6 +288,9 @@ class Eotools_Mcp_Abilities {
 			Abilities\Eotools_Mcp_Ability_Create_User::class,
 			Abilities\Eotools_Mcp_Ability_Scan_Cookies::class,
 			Abilities\Eotools_Mcp_Ability_Update_Cookies::class,
+			Abilities\Eotools_Mcp_Ability_Get_Landing_Pages::class,
+			Abilities\Eotools_Mcp_Ability_Update_Landing_Pages::class,
+			Abilities\Eotools_Mcp_Ability_Create_Page_From_Model::class,
 		);
 
 		/**

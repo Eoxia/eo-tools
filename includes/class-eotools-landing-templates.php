@@ -58,6 +58,51 @@ class Eotools_Landing_Templates {
 	}
 
 	/**
+	 * Landing page types that can be turned on or off.
+	 *
+	 * @return string[]
+	 */
+	public static function get_modes() {
+		return array( 'coming_soon', 'maintenance', 'login', 'register', '404' );
+	}
+
+	/**
+	 * Whether a landing page is on.
+	 *
+	 * @param string $type Landing page type.
+	 * @return bool
+	 */
+	public static function is_active( $type ) {
+		$settings = get_option( self::OPTION, array() );
+
+		return ! empty( $settings[ $type ]['active'] );
+	}
+
+	/**
+	 * Turn a landing page on or off. Coming soon and Maintenance replace the
+	 * whole site, so turning one on turns the other off.
+	 *
+	 * @param string $type   Landing page type.
+	 * @param bool   $active On or off.
+	 * @return array Updated settings.
+	 */
+	public static function set_active( $type, $active ) {
+		$settings = get_option( self::OPTION, array() );
+		$settings = is_array( $settings ) ? $settings : array();
+
+		if ( $active && 'coming_soon' === $type ) {
+			$settings['maintenance']['active'] = false;
+		} elseif ( $active && 'maintenance' === $type ) {
+			$settings['coming_soon']['active'] = false;
+		}
+		$settings[ $type ]['active'] = (bool) $active;
+
+		update_option( self::OPTION, $settings );
+
+		return $settings;
+	}
+
+	/**
 	 * Default texts. Titles and descriptions typed in the former settings
 	 * fields are kept as the default content of the templates.
 	 *
