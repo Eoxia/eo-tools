@@ -517,3 +517,144 @@
 .eot-app .eo-lp-ip-add-controls input,
 .eot-app .eo-lp-ip-add-controls select,
 .eot-app .eo-lp-email-test-wrapper input { height: auto !important; }
+
+/* Page models */
+.eo-lp-model-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.eo-lp-model-pages {
+	margin: 4px 0 0;
+	padding: 0;
+	list-style: none;
+	border: 1px solid var(--eot-border);
+	border-radius: var(--eot-radius);
+}
+
+.eo-lp-model-page {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 10px 12px;
+}
+
+.eo-lp-model-page + .eo-lp-model-page {
+	border-top: 1px solid var(--eot-border);
+}
+
+.eo-lp-model-page__icon {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 8px;
+	background: var(--eot-accent-soft);
+	color: var(--eot-accent);
+	font-size: 18px;
+}
+
+.eo-lp-model-page__main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.eo-lp-model-page__title {
+	overflow: hidden;
+	font-weight: 600;
+	text-decoration: none;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.eo-lp-model-page__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	color: var(--eot-muted);
+	font-size: 12px;
+}
+
+.eo-lp-model-page__actions {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+}
+
+.eo-lp-status {
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: var(--eot-subtle);
+	color: var(--eot-muted);
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.eo-lp-status--publish {
+	background: #e7f6ec;
+	color: #00712e;
+}
+
+.eo-lp-status--draft,
+.eo-lp-status--pending {
+	background: #fcf3e0;
+	color: #8a5a00;
+}
+
+/* Inline confirmation (no browser confirm()) */
+.eo-lp-confirm {
+	position: relative;
+}
+
+.eo-lp-confirm > summary {
+	display: inline-flex;
+	align-items: center;
+	list-style: none;
+	cursor: pointer;
+}
+
+.eo-lp-confirm > summary::-webkit-details-marker {
+	display: none;
+}
+
+.eo-lp-confirm > summary .dashicons {
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+}
+
+.eo-lp-confirm__box {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: 10;
+	width: max-content;
+	max-width: 280px;
+	padding: 10px 12px;
+	border: 1px solid var(--eot-border);
+	border-left: 4px solid var(--eot-error);
+	border-radius: var(--eot-radius-small);
+	background: #fff;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.eo-lp-confirm__box p {
+	margin: 0 0 8px;
+	color: var(--eot-text);
+}
+
+@media (max-width: 600px) {
+	.eo-lp-model-page {
+		flex-wrap: wrap;
+	}
+}

@@ -160,6 +160,86 @@ $pages_data = array(
 		<?php endforeach; ?>
 	</div>
 
+	<!-- Modèles de pages (pages WordPress éditées avec l'éditeur natif) -->
+	<h2 class="eot-subtitle"><?php esc_html_e( 'Modèles de pages', 'eo-tools' ); ?></h2>
+	<?php if ( isset( $_GET['eo_page_trashed'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only. ?>
+		<?php if ( '1' === $_GET['eo_page_trashed'] ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+			<div class="notice notice-success inline is-dismissible"><p>
+				<?php esc_html_e( 'La page a été mise à la corbeille.', 'eo-tools' ); ?>
+				<a href="<?php echo esc_url( admin_url( 'edit.php?post_status=trash&post_type=page' ) ); ?>"><?php esc_html_e( 'Voir la corbeille', 'eo-tools' ); ?></a>
+			</p></div>
+		<?php else : ?>
+			<div class="notice notice-error inline is-dismissible"><p><?php esc_html_e( 'La page n\'a pas pu être mise à la corbeille.', 'eo-tools' ); ?></p></div>
+		<?php endif; ?>
+	<?php endif; ?>
+	<div class="eot-grid eot-grid--tools">
+		<?php foreach ( \EoTools\Includes\Eotools_Page_Models::get_models() as $model_key => $model ) : ?>
+			<?php $model_pages = \EoTools\Includes\Eotools_Page_Models::get_model_pages( $model_key ); ?>
+			<div class="eot-card eot-tool eo-lp-model">
+				<div class="eot-card__head">
+					<h3 class="eot-card__title"><?php echo esc_html( $model['title'] ); ?></h3>
+					<p><?php echo esc_html( $model['description'] ); ?></p>
+				</div>
+				<div class="eo-lp-model-actions">
+					<?php if ( \EoTools\Includes\Eotools_Page_Models::has_blank_template() ) : ?>
+						<a class="button button-primary" href="<?php echo esc_url( \EoTools\Includes\Eotools_Page_Models::get_create_url( $model_key, true ) ); ?>"><?php esc_html_e( 'Créer une page', 'eo-tools' ); ?></a>
+						<a class="button" href="<?php echo esc_url( \EoTools\Includes\Eotools_Page_Models::get_create_url( $model_key ) ); ?>"><?php esc_html_e( 'Créer avec l\'en-tête et le pied de page du site', 'eo-tools' ); ?></a>
+					<?php else : ?>
+						<a class="button button-primary" href="<?php echo esc_url( \EoTools\Includes\Eotools_Page_Models::get_create_url( $model_key ) ); ?>"><?php esc_html_e( 'Créer une page', 'eo-tools' ); ?></a>
+					<?php endif; ?>
+				</div>
+
+				<?php if ( $model_pages ) : ?>
+					<ul class="eo-lp-model-pages">
+						<?php foreach ( $model_pages as $model_page ) : ?>
+							<?php
+							$page_status = get_post_status( $model_page );
+							$page_title  = get_the_title( $model_page ) ? get_the_title( $model_page ) : __( '(sans titre)', 'eo-tools' );
+							$is_blank    = \EoTools\Includes\Eotools_Page_Models::BLANK_TEMPLATE === get_page_template_slug( $model_page );
+							?>
+							<li class="eo-lp-model-page">
+								<span class="dashicons dashicons-admin-links eo-lp-model-page__icon" aria-hidden="true"></span>
+								<div class="eo-lp-model-page__main">
+									<a class="eo-lp-model-page__title" href="<?php echo esc_url( get_edit_post_link( $model_page ) ); ?>"><?php echo esc_html( $page_title ); ?></a>
+									<span class="eo-lp-model-page__meta">
+										<span class="eo-lp-status eo-lp-status--<?php echo esc_attr( $page_status ); ?>"><?php echo esc_html( get_post_status_object( $page_status )->label ); ?></span>
+										<?php
+										/* translators: %s: date of the last change. */
+										echo esc_html( sprintf( __( 'Modifiée le %s', 'eo-tools' ), get_the_modified_date( '', $model_page ) ) );
+										?>
+										<?php if ( $is_blank ) : ?>
+											· <?php esc_html_e( 'sans en-tête ni pied de page', 'eo-tools' ); ?>
+										<?php endif; ?>
+									</span>
+								</div>
+								<div class="eo-lp-model-page__actions">
+									<a class="button button-small" href="<?php echo esc_url( get_edit_post_link( $model_page ) ); ?>"><?php esc_html_e( 'Modifier', 'eo-tools' ); ?></a>
+									<a class="button button-small" href="<?php echo esc_url( 'publish' === $page_status ? get_permalink( $model_page ) : get_preview_post_link( $model_page ) ); ?>" target="_blank"><?php echo 'publish' === $page_status ? esc_html__( 'Voir', 'eo-tools' ) : esc_html__( 'Prévisualiser', 'eo-tools' ); ?></a>
+									<?php if ( current_user_can( 'delete_post', $model_page->ID ) ) : ?>
+										<details class="eo-lp-confirm">
+											<summary class="button button-small button-link-delete" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: page title. */ __( 'Supprimer « %s »', 'eo-tools' ), $page_title ) ); ?>">
+												<span class="dashicons dashicons-trash" aria-hidden="true"></span>
+											</summary>
+											<form class="eo-lp-confirm__box" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+												<p><?php echo esc_html( sprintf( /* translators: %s: page title. */ __( 'Mettre « %s » à la corbeille ?', 'eo-tools' ), $page_title ) ); ?></p>
+												<input type="hidden" name="action" value="<?php echo esc_attr( \EoTools\Includes\Eotools_Page_Models::TRASH_ACTION ); ?>" />
+												<input type="hidden" name="page_id" value="<?php echo esc_attr( $model_page->ID ); ?>" />
+												<?php wp_nonce_field( \EoTools\Includes\Eotools_Page_Models::TRASH_ACTION . '_' . $model_page->ID ); ?>
+												<button type="submit" class="button button-small button-link-delete"><?php esc_html_e( 'Oui, mettre à la corbeille', 'eo-tools' ); ?></button>
+											</form>
+										</details>
+									<?php endif; ?>
+								</div>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				<?php else : ?>
+					<p class="eot-muted"><?php esc_html_e( 'Aucune page créée pour l\'instant. Le modèle est aussi proposé dans Pages > Ajouter, catégorie « EO Tools ».', 'eo-tools' ); ?></p>
+				<?php endif; ?>
+			</div>
+		<?php endforeach; ?>
+	</div>
+
 	<!-- Panneau d'édition des pages -->
 	<div class="eo-lp-editor-panel" style="display: none;">
 		<div class="eo-lp-editor-header">

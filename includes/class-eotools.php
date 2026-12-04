@@ -49,6 +49,9 @@ class Eotools {
 		\EoTools\Includes\Mcp\Eotools_Mcp_Plugin_Settings::init();
 		\EoTools\Includes\Mcp\Eotools_Mcp_Preview::init();
 
+		// Page models (patterns, block styles, templates)
+		Eotools_Page_Models::init();
+
 		// Cookie Interceptor
 		\EoTools\Includes\Eotools_Cookie_Interceptor::init();
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_scripts' ) );
