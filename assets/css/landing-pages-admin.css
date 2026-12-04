@@ -242,34 +242,9 @@
 	color: #475569;
 }
 
-/* Editor Grid */
-.eo-lp-editor-grid {
-	display: grid;
-	grid-template-columns: 2fr 1fr;
-	gap: 30px;
+/* Security panel */
+#eo-lp-login-security-section {
 	padding: 24px;
-}
-
-@media (max-width: 782px) {
-	.eo-lp-editor-grid {
-		grid-template-columns: 1fr;
-	}
-}
-
-.eo-lp-editor-col-left {
-	display: flex;
-	flex-direction: column;
-	gap: 20px;
-}
-
-.eo-lp-editor-col-right {
-	display: flex;
-	flex-direction: column;
-	gap: 20px;
-	background: #f8fafc;
-	padding: 20px;
-	border-radius: 8px;
-	border: 1px solid #e2e8f0;
 }
 
 /* Form Styles */
@@ -302,59 +277,6 @@
 	border-color: #3b82f6;
 	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 	outline: none;
-}
-
-.eo-lp-color-picker-wrapper {
-	display: flex;
-	align-items: center;
-	background: #ffffff;
-	border: 1px solid #cbd5e1;
-	border-radius: 6px;
-	padding: 2px 8px;
-	max-width: 220px;
-	height: 32px;
-	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
-	transition: border-color 0.2s, box-shadow 0.2s;
-	box-sizing: border-box;
-}
-
-.eo-lp-color-picker-wrapper:focus-within {
-	border-color: #3b82f6;
-	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-}
-
-.eo-lp-color-picker-wrapper input[type="color"] {
-	border: none;
-	width: 22px;
-	height: 22px;
-	border-radius: 4px;
-	cursor: pointer;
-	padding: 0;
-	background: none;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.eo-lp-color-picker-wrapper input[type="color"]::-webkit-color-swatch-wrapper {
-	padding: 0;
-}
-
-.eo-lp-color-picker-wrapper input[type="color"]::-webkit-color-swatch {
-	border: 1px solid #cbd5e1;
-	border-radius: 4px;
-}
-
-.eo-lp-color-picker-wrapper input[type="text"] {
-	border: none !important;
-	background: transparent !important;
-	box-shadow: none !important;
-	margin-left: 8px !important;
-	font-family: monospace;
-	font-size: 13px;
-	width: 80px !important;
-	text-transform: uppercase;
-	color: #1e293b;
-	padding: 0 !important;
-	height: auto !important;
 }
 
 /* Form Footer */
@@ -492,27 +414,12 @@
 .eot-app .eo-lp-editor-close-btn { color: var(--eot-muted); }
 .eot-app .eo-lp-editor-close-btn:hover { color: var(--eot-text); }
 
-.eot-app .eo-lp-editor-col-right {
-	background: var(--eot-subtle);
-	border-color: var(--eot-border);
-	border-radius: var(--eot-radius);
-}
-
 .eot-app .eo-lp-form-group label { font-weight: 500; font-size: 14px; color: var(--eot-text); }
 
 .eot-app .eo-lp-form-group input[type="text"]:focus,
 .eot-app .eo-lp-form-group textarea:focus,
 .eot-app .eo-lp-form-group select:focus { border-color: var(--eot-accent); box-shadow: 0 0 0 1px var(--eot-accent); }
 
-.eot-app .eo-lp-color-picker-wrapper {
-	height: 36px;
-	border-color: var(--eot-field-border);
-	border-radius: var(--eot-radius-small);
-	box-shadow: none;
-}
-
-.eot-app .eo-lp-color-picker-wrapper:focus-within { border-color: var(--eot-accent); box-shadow: 0 0 0 1px var(--eot-accent); }
-.eot-app .eo-lp-color-picker-wrapper input[type="text"] { min-height: 0; border-radius: 0; }
 
 .eot-app .eo-lp-ip-add-controls input,
 .eot-app .eo-lp-ip-add-controls select,
@@ -656,5 +563,322 @@
 @media (max-width: 600px) {
 	.eo-lp-model-page {
 		flex-wrap: wrap;
+	}
+}
+
+.eo-lp-card-warning,
+.eo-lp-card-error {
+	margin: 10px 0 0;
+	font-size: 12px;
+	color: var(--eot-error);
+}
+
+/* Compact cards: short summary, details on demand */
+.eot-app .eo-lp-grid {
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	gap: 14px;
+}
+
+.eot-app .eo-lp-card {
+	padding: 14px 16px;
+}
+
+.eot-app .eo-lp-card-header {
+	margin-bottom: 8px;
+}
+
+.eot-app .eo-lp-card-title {
+	margin: 0 0 4px !important;
+}
+
+.eot-app .eo-lp-card-body {
+	margin-bottom: 12px;
+}
+
+.eo-lp-card-summary {
+	margin: 0;
+	color: var(--eot-muted);
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.eo-lp-card-more {
+	margin-top: 4px;
+	font-size: 12px;
+}
+
+.eo-lp-card-more > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	color: var(--eot-accent);
+	cursor: pointer;
+	list-style: none;
+}
+
+.eo-lp-card-more > summary::-webkit-details-marker {
+	display: none;
+}
+
+.eo-lp-card-more > summary::after {
+	content: "\f347";
+	font: normal 14px/1 dashicons;
+	transition: transform 0.15s ease;
+}
+
+.eo-lp-card-more[open] > summary::after {
+	transform: rotate(180deg);
+}
+
+.eo-lp-card-more p,
+.eot-app .eo-lp-card-more .eo-lp-card-desc {
+	margin: 6px 0 0;
+	color: var(--eot-muted);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.eot-app .eo-lp-card-sub-toggle {
+	margin-top: 10px !important;
+	padding-top: 8px !important;
+}
+
+/* Card footer: the edit button and the icon buttons stay on one line. */
+.eot-app .eo-lp-card-footer {
+	flex-wrap: nowrap;
+	gap: 4px;
+}
+
+.eot-app .eo-lp-card-footer .eo-lp-card-main-btn {
+	flex: 1;
+	min-width: 0;
+	padding: 4px 6px !important;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.eot-app .eo-lp-card-footer .eo-lp-icon-btn {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	min-width: 30px;
+	padding: 0 !important;
+}
+
+.eot-app .eo-lp-icon-btn .dashicons {
+	display: block;
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	font-size: 18px;
+	line-height: 18px;
+	vertical-align: middle;
+}
+
+.eot-app .eo-lp-model .eot-card__head {
+	margin-bottom: 4px;
+}
+
+/* ------------------------------------------------------------------
+ * "Apparence" panel of the login and registration screens
+ * ------------------------------------------------------------------ */
+.eot-app .eo-lp-style-panel {
+	margin: 0 0 24px;
+	padding: 20px 24px 24px;
+}
+
+.eo-lp-style-panel[hidden] {
+	display: none;
+}
+
+.eo-lp-style-panel__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 12px;
+}
+
+.eo-lp-style-panel__head h2 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 16px;
+}
+
+.eo-lp-style-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+	gap: 32px;
+	align-items: start;
+}
+
+.eo-lp-style-fields > .description {
+	margin: 0 0 16px;
+}
+
+.eo-lp-style-field {
+	margin: 0 0 16px;
+	padding: 0;
+	border: 0;
+}
+
+.eo-lp-style-field > label,
+.eo-lp-style-field > legend,
+.eo-lp-style-css > summary {
+	display: block;
+	margin-bottom: 6px;
+	font-weight: 600;
+	font-size: 13px;
+}
+
+.eo-lp-style-field fieldset label,
+.eo-lp-style-field > label:has(input[type="radio"]) {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-right: 16px;
+	font-weight: 400;
+}
+
+.eo-lp-style-field input[type="range"] {
+	width: 100%;
+	max-width: 280px;
+}
+
+.eo-lp-style-hint {
+	display: block;
+	margin-top: 4px;
+	color: var(--eot-muted, #646970);
+	font-size: 12px;
+}
+
+.eo-lp-style-hint code {
+	font-size: 11px;
+}
+
+.eo-lp-style-css > summary {
+	cursor: pointer;
+}
+
+.eo-lp-style-css textarea {
+	width: 100%;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 12px;
+}
+
+.eo-lp-style-actions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 8px;
+	padding-top: 16px;
+	border-top: 1px solid var(--eot-border, #dcdcde);
+}
+
+/* Preview: same variables and look as assets/css/login-screen.css */
+.eo-lp-style-preview-wrap {
+	position: sticky;
+	top: 48px;
+}
+
+.eo-lp-style-preview-label {
+	display: block;
+	margin-bottom: 6px;
+	color: var(--eot-muted, #646970);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.eo-lp-style-preview {
+	--eo-login-accent: #3858e9;
+	--eo-login-accent-text: #fff;
+	--eo-login-card: #fff;
+	--eo-login-text: #1d2327;
+	--eo-login-card-radius: 24px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 36px 24px;
+	border-radius: 12px;
+	background-color: var(--eo-login-accent);
+	background-image:
+		radial-gradient(circle at 12% 15%, rgba(255, 255, 255, 0.22) 0, transparent 32%),
+		radial-gradient(circle at 85% 85%, rgba(255, 255, 255, 0.14) 0, transparent 38%),
+		linear-gradient(140deg, var(--eo-login-accent) 0%, color-mix(in srgb, var(--eo-login-accent) 55%, #000) 100%);
+}
+
+.eo-lp-style-preview.is-solid {
+	background-image: none;
+}
+
+.eo-lp-style-preview__card {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 230px;
+	padding: 22px 20px 16px;
+	border-radius: calc(var(--eo-login-card-radius) * 0.6);
+	background: var(--eo-login-card);
+	color: var(--eo-login-text);
+	box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+}
+
+.eo-lp-style-preview__site {
+	margin-bottom: 12px;
+	color: var(--eo-login-accent);
+	font-size: 15px;
+	text-align: center;
+}
+
+.eo-lp-style-preview__label {
+	margin-bottom: 4px;
+	font-size: 10px;
+	font-weight: 600;
+}
+
+.eo-lp-style-preview__input {
+	height: 24px;
+	margin-bottom: 10px;
+	border: 1px solid color-mix(in srgb, var(--eo-login-text) 18%, var(--eo-login-card));
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--eo-login-text) 4%, var(--eo-login-card));
+}
+
+.eo-lp-style-preview__button {
+	padding: 7px;
+	border-radius: 7px;
+	background: var(--eo-login-accent);
+	color: var(--eo-login-accent-text);
+	font-size: 11px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.eo-lp-style-preview__links {
+	margin-top: 10px;
+	color: color-mix(in srgb, var(--eo-login-text) 72%, var(--eo-login-card));
+	font-size: 10px;
+	text-align: center;
+}
+
+.eo-lp-style-preview-open {
+	display: inline-block;
+	margin-top: 8px;
+	font-size: 12px;
+}
+
+@media (max-width: 960px) {
+	.eo-lp-style-layout {
+		grid-template-columns: 1fr;
+	}
+
+	.eo-lp-style-preview-wrap {
+		position: static;
 	}
 }

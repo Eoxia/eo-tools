@@ -52,6 +52,10 @@ class Eotools {
 		// Page models (patterns, block styles, templates)
 		Eotools_Page_Models::init();
 
+		// Landing pages: block templates (coming soon, maintenance, 404) and native login screens
+		Eotools_Landing_Templates::init();
+		Eotools_Login_Screen::init();
+
 		// Cookie Interceptor
 		\EoTools\Includes\Eotools_Cookie_Interceptor::init();
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_scripts' ) );
@@ -61,10 +65,10 @@ class Eotools {
 		add_action( 'template_redirect', array( $this, 'intercept_404' ) );
 		add_action( 'login_init', array( $this, 'intercept_login' ) );
 		add_action( 'admin_bar_menu', array( $this, 'add_admin_bar_badge' ), 999 );
-		add_action( 'wp_login_failed', array( $this, 'login_failed_redirect' ) );
 		add_action( 'wp_login_failed', array( $this, 'log_login_failed' ), 10, 2 );
 		add_action( 'wp_login', array( $this, 'log_login_success' ), 10, 2 );
 		add_filter( 'authenticate', array( $this, 'check_email_login_filter' ), 25, 3 );
+		add_filter( 'registration_errors', array( $this, 'check_email_registration_filter' ), 10, 3 );
 		add_action( 'admin_head', array( $this, 'enqueue_admin_bar_styles' ) );
 		add_action( 'wp_head', array( $this, 'enqueue_admin_bar_styles' ) );
 	}
@@ -95,8 +99,13 @@ class Eotools {
 	public function intercept_frontend() {
 		// Admin bar preview check first
 		if ( current_user_can( 'manage_options' ) && isset( $_GET['eo_preview_landing_page'] ) ) {
-			$type = sanitize_text_field( $_GET['eo_preview_landing_page'] );
-			if ( in_array( $type, array( 'coming_soon', 'maintenance', 'login', 'register', '404' ) ) ) {
+			$type = sanitize_text_field( wp_unslash( $_GET['eo_preview_landing_page'] ) );
+			if ( in_array( $type, array( 'login', 'register' ), true ) ) {
+				// Login screens are the native wp-login.php ones.
+				wp_safe_redirect( Eotools_Login_Screen::get_preview_url( $type ) );
+				exit;
+			}
+			if ( in_array( $type, array( 'coming_soon', 'maintenance', '404' ), true ) ) {
 				$this->render_landing_page( $type );
 				exit;
 			}
@@ -119,6 +128,7 @@ class Eotools {
 		// Maintenance has priority
 		if ( $maintenance_active ) {
 			status_header( 503 );
+			header( 'Retry-After: 3600' );
 			$this->render_landing_page( 'maintenance' );
 			exit;
 		} elseif ( $coming_soon_active ) {
@@ -188,6 +198,11 @@ class Eotools {
 		}
 	}
 
+	/**
+	 * Native wp-login.php: EO Tools only applies its IP rules. The form itself
+	 * stays the WordPress one (captcha and security plugins hook into it);
+	 * Eotools_Login_Screen dresses it.
+	 */
 	public function intercept_login() {
 		if ( is_user_logged_in() || ! empty( $_REQUEST['interim-login'] ) ) {
 			return;
@@ -197,153 +212,60 @@ class Eotools {
 		$login_active = !empty( $settings['login']['active'] );
 		$register_active = !empty( $settings['register']['active'] );
 
-		$action = isset( $_REQUEST['action'] ) ? $_REQUEST['action'] : 'login';
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login';
 
-		if ( 'login' === $action && $login_active ) {
-			// Check IP access restriction first
+		if ( in_array( $action, array( 'login', 'lostpassword', 'retrievepassword', 'rp', 'resetpass' ), true ) && $login_active ) {
 			$ip_rules = $settings['login']['ip_rules'] ?? array();
 			if ( ! $this->check_ip_access( $ip_rules ) ) {
 				$this->log_login_attempt( '', 'blocked_ip' );
-				status_header( 403 );
-				wp_die( __( 'Accès refusé. Votre adresse IP n\'est pas autorisée à se connecter.', 'eo-tools' ), __( 'Accès Refusé', 'eo-tools' ), array( 'response' => 403 ) );
-			}
-
-			if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'GET' === $_SERVER['REQUEST_METHOD'] ) {
-				$this->render_landing_page( 'login' );
-				exit;
+				wp_die( esc_html__( 'Accès refusé. Votre adresse IP n\'est pas autorisée à se connecter.', 'eo-tools' ), esc_html__( 'Accès Refusé', 'eo-tools' ), array( 'response' => 403 ) );
 			}
 		}
 
 		if ( 'register' === $action && $register_active ) {
-			// Check IP access restriction for register
 			$inherit = !empty( $settings['register']['inherit_login_rules'] );
 			$ip_rules = $inherit ? ( $settings['login']['ip_rules'] ?? array() ) : ( $settings['register']['ip_rules'] ?? array() );
-			
+
 			if ( ! $this->check_ip_access( $ip_rules ) ) {
-				status_header( 403 );
-				wp_die( __( 'Accès refusé. Votre adresse IP n\'est pas autorisée à s\'inscrire.', 'eo-tools' ), __( 'Accès Refusé', 'eo-tools' ), array( 'response' => 403 ) );
-			}
-
-			if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'GET' === $_SERVER['REQUEST_METHOD'] ) {
-				$this->render_landing_page( 'register' );
-				exit;
-			}
-			
-			if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && isset( $_POST['user_email'] ) ) {
-				$this->process_custom_registration( $settings );
-				exit;
+				wp_die( esc_html__( 'Accès refusé. Votre adresse IP n\'est pas autorisée à s\'inscrire.', 'eo-tools' ), esc_html__( 'Accès Refusé', 'eo-tools' ), array( 'response' => 403 ) );
 			}
 		}
-	}
-
-	private function process_custom_registration( $settings ) {
-		$email = sanitize_email( wp_unslash( $_POST['user_email'] ) );
-
-		if ( empty( $email ) || ! is_email( $email ) ) {
-			wp_redirect( add_query_arg( 'register_error', 'invalid_email', wp_login_url() . '?action=register' ) );
-			exit;
-		}
-
-		// Email filtering check
-		$inherit = !empty( $settings['register']['inherit_login_rules'] );
-		$email_filtering_active = $inherit ? !empty( $settings['login']['email_filtering_active'] ) : !empty( $settings['register']['email_filtering_active'] );
-		$email_rules = $inherit ? ( $settings['login']['email_rules'] ?? '' ) : ( $settings['register']['email_rules'] ?? '' );
-
-		if ( $email_filtering_active ) {
-			if ( ! $this->is_email_allowed_php( $email, $email_rules ) ) {
-				wp_redirect( add_query_arg( 'register_error', 'email_not_allowed', wp_login_url() . '?action=register' ) );
-				exit;
-			}
-		}
-
-		if ( email_exists( $email ) ) {
-			wp_redirect( add_query_arg( 'register_error', 'email_exists', wp_login_url() . '?action=register' ) );
-			exit;
-		}
-
-		// Generate username from email
-		$parts = explode( '@', $email );
-		$base_username = sanitize_user( current( $parts ), true );
-		if ( empty( $base_username ) ) {
-			$base_username = 'user';
-		}
-
-		$username = $base_username;
-		$i = 1;
-		while ( username_exists( $username ) ) {
-			$username = $base_username . $i;
-			$i++;
-		}
-
-		$errors = register_new_user( $username, $email );
-
-		if ( is_wp_error( $errors ) ) {
-			wp_redirect( add_query_arg( 'register_error', 'registration_failed', wp_login_url() . '?action=register' ) );
-			exit;
-		}
-
-		wp_redirect( add_query_arg( 'checkemail', 'registered', wp_login_url() ) );
-		exit;
 	}
 
 	/**
-	 * Render the custom landing page template
-	 * @param string $type Page type: coming_soon, maintenance, login, 404
+	 * Native registration: reject e-mail addresses refused by the rules.
+	 *
+	 * @param \WP_Error $errors               Registration errors.
+	 * @param string    $sanitized_user_login User login.
+	 * @param string    $user_email           User e-mail.
+	 * @return \WP_Error
+	 */
+	public function check_email_registration_filter( $errors, $sanitized_user_login, $user_email ) {
+		$settings = get_option( 'eo_tools_landing_pages_settings', array() );
+		if ( empty( $settings['register']['active'] ) || empty( $user_email ) ) {
+			return $errors;
+		}
+
+		$inherit                = !empty( $settings['register']['inherit_login_rules'] );
+		$email_filtering_active = $inherit ? !empty( $settings['login']['email_filtering_active'] ) : !empty( $settings['register']['email_filtering_active'] );
+		$email_rules            = $inherit ? ( $settings['login']['email_rules'] ?? '' ) : ( $settings['register']['email_rules'] ?? '' );
+
+		if ( $email_filtering_active && ! $this->is_email_allowed_php( $user_email, $email_rules ) ) {
+			$errors->add( 'email_not_allowed', __( 'Cette adresse e-mail n\'est pas autorisée à s\'inscrire sur ce site.', 'eo-tools' ) );
+		}
+
+		return $errors;
+	}
+
+	/**
+	 * Render a landing page (coming soon, maintenance, 404) from its block template.
+	 *
+	 * @param string $type Page type: coming_soon, maintenance, 404.
 	 */
 	public function render_landing_page( $type ) {
-		$settings_all = get_option( 'eo_tools_landing_pages_settings', array() );
-		
-		// Load default values if not configured
-		$defaults = array(
-			'coming_soon' => array(
-				'title'       => __( 'Bientôt disponible', 'eo-tools' ),
-				'description' => __( 'Notre nouveau site est en cours de création. Restez à l\'écoute !', 'eo-tools' ),
-				'style'       => 'minimalist',
-				'bg_color'    => '#0f172a',
-				'text_color'  => '#f8fafc',
-				'accent_color'=> '#f59e0b',
-			),
-			'maintenance' => array(
-				'title'       => __( 'Site en maintenance', 'eo-tools' ),
-				'description' => __( 'Nous effectuons actuellement des opérations de maintenance. Nous serons de retour très rapidement.', 'eo-tools' ),
-				'style'       => 'gradient',
-				'bg_color'    => '#1e1b4b',
-				'text_color'  => '#f8fafc',
-				'accent_color'=> '#6366f1',
-			),
-			'login' => array(
-				'title'       => __( 'Connexion', 'eo-tools' ),
-				'description' => __( 'Veuillez vous connecter pour accéder au site.', 'eo-tools' ),
-				'style'       => 'glassmorphism',
-				'bg_color'    => '#0f172a',
-				'text_color'  => '#f8fafc',
-				'accent_color'=> '#06b6d4',
-			),
-			'register' => array(
-				'title'       => __( 'Inscription', 'eo-tools' ),
-				'description' => __( 'Créez votre compte pour accéder à nos services.', 'eo-tools' ),
-				'style'       => 'glassmorphism',
-				'bg_color'    => '#0f172a',
-				'text_color'  => '#f8fafc',
-				'accent_color'=> '#10b981',
-			),
-			'404' => array(
-				'title'       => __( 'Page non trouvée', 'eo-tools' ),
-				'description' => __( 'Désolé, la page que vous recherchez n\'existe pas ou a été déplacée.', 'eo-tools' ),
-				'style'       => 'minimalist',
-				'bg_color'    => '#0f172a',
-				'text_color'  => '#f8fafc',
-				'accent_color'=> '#3b82f6',
-			),
-		);
-
-		$page_settings = isset( $settings_all[$type] ) ? array_merge( $defaults[$type], $settings_all[$type] ) : $defaults[$type];
-
-		// Disable caching
-		nocache_headers();
-
-		include EO_TOOLS_PATH . '/includes/templates/landing-page-template.php';
+		Eotools_Landing_Templates::render( $type );
 	}
+
 	public function add_admin_bar_badge( $wp_admin_bar ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
@@ -372,7 +294,7 @@ class Eotools {
 				'id'     => 'eo-landing-pages-status',
 				'parent' => 'top-secondary',
 				'title'  => esc_html( $label ),
-				'href'   => admin_url( 'admin.php?page=eo-blocks-landing-pages' ),
+				'href'   => admin_url( 'admin.php?page=eo-tools-landing-pages' ),
 				'meta'   => array(
 					'title' => $label,
 					'class' => $badge_class,
@@ -382,20 +304,10 @@ class Eotools {
 	}
 
 	/**
-	 * Redirect failed login attempts back to custom login page with error arg
+	 * @deprecated The native wp-login.php form shows its own errors; kept for backward compatibility.
 	 */
 	public function login_failed_redirect( $username ) {
-		$settings = get_option( 'eo_tools_landing_pages_settings', array() );
-		$login_active = !empty( $settings['login']['active'] );
-
-		if ( $login_active ) {
-			$referrer = wp_get_referer();
-			if ( $referrer && strpos( $referrer, 'wp-login.php' ) !== false ) {
-				// Redirect back with login_error flag
-				wp_redirect( add_query_arg( 'login_error', '1', $referrer ) );
-				exit;
-			}
-		}
+		// Deprecated: the native wp-login.php form shows its own errors.
 	}
 
 	/**
@@ -734,7 +646,13 @@ class Eotools {
 
 		if ( $login_active && $email_filtering_active && ! empty( $username ) ) {
 			$email_rules = $settings['login']['email_rules'] ?? '';
-			if ( ! $this->is_email_allowed_php( $username, $email_rules ) ) {
+			// The native form accepts a username too: check the account's e-mail.
+			$email = $username;
+			if ( false === strpos( $username, '@' ) ) {
+				$account = get_user_by( 'login', $username );
+				$email   = $account ? $account->user_email : '';
+			}
+			if ( '' !== $email && ! $this->is_email_allowed_php( $email, $email_rules ) ) {
 				$this->log_login_attempt( $username, 'blocked_email' );
 				return new \WP_Error( 'email_not_allowed', __( 'Cette adresse e-mail n\'est pas autorisée à se connecter sur ce site.', 'eo-tools' ) );
 			}

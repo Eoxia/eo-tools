@@ -12,6 +12,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Page models offered by EO Tools (Linktree), built on core patterns,
+ * block styles and block templates.
+ */
 class Eotools_Page_Models {
 
 	/**
@@ -39,6 +43,9 @@ class Eotools_Page_Models {
 	 */
 	const TRASH_ACTION = 'eo_tools_trash_page_model';
 
+	/**
+	 * Hook into WordPress.
+	 */
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register_block_styles' ) );
 		add_action( 'enqueue_block_assets', array( __CLASS__, 'enqueue_editor_styles' ) );
@@ -226,8 +233,8 @@ class Eotools_Page_Models {
 				'post_type'      => 'page',
 				'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'future' ),
 				'posts_per_page' => 20,
-				'meta_key'       => self::META_KEY,
-				'meta_value'     => $model,
+				'meta_key'       => self::META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- admin screen only, 20 pages at most.
+				'meta_value'     => $model, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- same.
 				'orderby'        => 'date',
 				'order'          => 'DESC',
 			)
@@ -277,6 +284,7 @@ class Eotools_Page_Models {
 		wp_safe_redirect( get_edit_post_link( $page_id, 'raw' ) );
 		exit;
 	}
+
 	/**
 	 * Move a page created from a model to the trash (native WordPress trash:
 	 * it can be restored from Pages > Trash).
