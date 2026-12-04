@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $eo_tools_link_card = static function ( $icon, $title, $url, $text ) {
 	?>
 <!-- wp:group {"className":"is-style-eo-link-card","layout":{"type":"flex","flexWrap":"nowrap","verticalAlignment":"center"}} -->
-<div class="wp-block-group is-style-eo-link-card"><!-- wp:icon {"icon":"<?php echo esc_attr( $icon ); ?>","style":{"dimensions":{"width":"28px"}}} /-->
+<div class="wp-block-group is-style-eo-link-card"><!-- wp:icon {"icon":"<?php echo esc_attr( $icon ); ?>","style":{"dimensions":{"width":"24px"}}} /-->
 
 <!-- wp:group {"style":{"spacing":{"blockGap":"0.15rem"}},"layout":{"type":"flex","orientation":"vertical"}} -->
 <div class="wp-block-group"><!-- wp:paragraph -->
@@ -34,7 +34,9 @@ $eo_tools_link_card = static function ( $icon, $title, $url, $text ) {
 <!-- wp:paragraph {"fontSize":"small"} -->
 <p class="has-small-font-size"><?php echo esc_html( $text ); ?></p>
 <!-- /wp:paragraph --></div>
-<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:icon {"icon":"core/chevron-right","style":{"dimensions":{"width":"24px"}}} /--></div>
 <!-- /wp:group -->
 
 	<?php
@@ -77,8 +79,8 @@ $eo_tools_link_card = static function ( $icon, $title, $url, $text ) {
 <!-- /wp:button --></div>
 <!-- /wp:buttons -->
 
-<!-- wp:heading {"style":{"typography":{"textAlign":"center"},"spacing":{"margin":{"top":"var:preset|spacing|60"}}},"fontSize":"large"} -->
-<h2 class="wp-block-heading has-text-align-center has-large-font-size" style="margin-top:var(--wp--preset--spacing--60)"><?php esc_html_e( 'Nos services', 'eo-tools' ); ?></h2>
+<!-- wp:heading {"style":{"typography":{"textAlign":"center"}}} -->
+<h2 class="wp-block-heading has-text-align-center"><?php esc_html_e( 'Nos services', 'eo-tools' ); ?></h2>
 <!-- /wp:heading -->
 
 <?php
@@ -86,8 +88,8 @@ $eo_tools_link_card( 'core/home', __( 'Notre site', 'eo-tools' ), home_url( '/' 
 $eo_tools_link_card( 'core/store', __( 'Boutique en ligne', 'eo-tools' ), home_url( '/' ), __( 'Commandez directement en ligne.', 'eo-tools' ) );
 $eo_tools_link_card( 'core/download', __( 'Nos ressources', 'eo-tools' ), home_url( '/' ), __( 'Guides, modèles et documents à télécharger.', 'eo-tools' ) );
 ?>
-<!-- wp:heading {"style":{"typography":{"textAlign":"center"},"spacing":{"margin":{"top":"var:preset|spacing|60"}}},"fontSize":"large"} -->
-<h2 class="wp-block-heading has-text-align-center has-large-font-size" style="margin-top:var(--wp--preset--spacing--60)"><?php esc_html_e( 'Nous contacter', 'eo-tools' ); ?></h2>
+<!-- wp:heading {"style":{"typography":{"textAlign":"center"}}} -->
+<h2 class="wp-block-heading has-text-align-center"><?php esc_html_e( 'Nous contacter', 'eo-tools' ); ?></h2>
 <!-- /wp:heading -->
 
 <?php

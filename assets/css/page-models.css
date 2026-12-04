@@ -1,0 +1,126 @@
+/**
+ * EO Tools page models (Linktree): block styles "eo-linktree" and
+ * "eo-link-card" of core/group. Loaded with the group block, on the front
+ * and in the editor. Themes can override it.
+ */
+
+/* Page */
+.is-style-eo-linktree {
+	--eo-lt-accent: var(--wp--preset--color--primary, var(--wp--preset--color--accent-1, #3858e9));
+	box-sizing: border-box;
+	min-height: 100vh;
+	color: #1d2327;
+	background:
+		radial-gradient(circle at 10% 5%, color-mix(in srgb, var(--eo-lt-accent) 30%, transparent) 0, transparent 40%),
+		radial-gradient(circle at 95% 25%, color-mix(in srgb, var(--eo-lt-accent) 20%, transparent) 0, transparent 45%),
+		radial-gradient(circle at 25% 100%, color-mix(in srgb, var(--eo-lt-accent) 18%, transparent) 0, transparent 50%),
+		color-mix(in srgb, var(--eo-lt-accent) 7%, #fff);
+}
+
+.is-style-eo-linktree h1 {
+	margin-bottom: 0;
+}
+
+.is-style-eo-linktree h2 {
+	margin-top: 2.5rem;
+	font-size: 0.8rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	opacity: 0.6;
+}
+
+.is-style-eo-linktree .wp-block-site-logo img {
+	border-radius: 20px;
+	box-shadow: 0 10px 30px rgba(16, 24, 40, 0.15);
+}
+
+/* Buttons */
+.is-style-eo-linktree .wp-block-buttons .wp-block-button__link {
+	width: 100%;
+	padding: 1rem 1.25rem;
+	border-radius: 14px;
+	font-weight: 600;
+	box-shadow: 0 8px 20px color-mix(in srgb, var(--eo-lt-accent) 28%, transparent);
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.is-style-eo-linktree .wp-block-buttons .wp-block-button__link:hover {
+	transform: translateY(-2px);
+}
+
+.is-style-eo-linktree .wp-block-button.is-style-outline .wp-block-button__link {
+	padding: 1rem 1.25rem;
+	border: 0;
+	background: rgba(255, 255, 255, 0.85);
+	color: #1d2327;
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(16, 24, 40, 0.07);
+}
+
+/* Link cards */
+.is-style-eo-link-card {
+	position: relative;
+	gap: 1rem;
+	border-radius: 18px;
+	background: rgba(255, 255, 255, 0.85);
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(16, 24, 40, 0.07);
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.is-style-eo-link-card:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 2px 4px rgba(16, 24, 40, 0.06), 0 16px 32px rgba(16, 24, 40, 0.12);
+}
+
+.is-style-eo-link-card:focus-within {
+	outline: 2px solid var(--eo-lt-accent, currentColor);
+	outline-offset: 2px;
+}
+
+.is-style-eo-link-card > .wp-block-group {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.is-style-eo-link-card p {
+	margin: 0;
+}
+
+.is-style-eo-link-card a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.is-style-eo-link-card a:focus {
+	outline: none;
+}
+
+/* The first link makes the whole card clickable. */
+.is-style-eo-link-card a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+
+.is-style-eo-link-card .wp-block-icon {
+	flex: none;
+	padding: 11px;
+	border-radius: 14px;
+	line-height: 0;
+	color: var(--eo-lt-accent, currentColor);
+	background: color-mix(in srgb, var(--eo-lt-accent, currentColor) 14%, transparent);
+}
+
+.is-style-eo-link-card .wp-block-icon svg {
+	fill: currentColor;
+}
+
+.is-style-eo-link-card .wp-block-icon:last-child {
+	padding: 0;
+	background: none;
+	color: inherit;
+	opacity: 0.35;
+}

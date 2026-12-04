@@ -34,11 +34,18 @@ class Eotools_Page_Models {
 	 */
 	const CREATE_ACTION = 'eo_tools_create_page_model';
 
+	/**
+	 * Admin-post action moving a page created from a model to the trash.
+	 */
+	const TRASH_ACTION = 'eo_tools_trash_page_model';
+
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register_block_styles' ) );
+		add_action( 'enqueue_block_assets', array( __CLASS__, 'enqueue_editor_styles' ) );
 		add_action( 'init', array( __CLASS__, 'register_patterns' ) );
 		add_action( 'init', array( __CLASS__, 'register_templates' ) );
 		add_action( 'admin_post_' . self::CREATE_ACTION, array( __CLASS__, 'handle_create' ) );
+		add_action( 'admin_post_' . self::TRASH_ACTION, array( __CLASS__, 'handle_trash' ) );
 	}
 
 	/**
@@ -58,10 +65,22 @@ class Eotools_Page_Models {
 	}
 
 	/**
-	 * Block style variations used by the patterns. Themes can restyle them
-	 * through theme.json (styles.blocks.core/group.variations).
+	 * Block style variations used by the patterns. Spacing lives in
+	 * style_data (theme.json can change it); the look lives in
+	 * assets/css/page-models.css, loaded with the group block, because
+	 * theme.json variation CSS has no specificity to beat theme buttons.
 	 */
 	public static function register_block_styles() {
+		wp_enqueue_block_style(
+			'core/group',
+			array(
+				'handle' => 'eo-tools-page-models',
+				'src'    => EO_TOOLS_URL . 'assets/css/page-models.css',
+				'path'   => EO_TOOLS_PATH . 'assets/css/page-models.css',
+				'ver'    => EO_TOOLS_VERSION,
+			)
+		);
+
 		register_block_style(
 			'core/group',
 			array(
@@ -70,8 +89,8 @@ class Eotools_Page_Models {
 				'style_data' => array(
 					'spacing' => array(
 						'padding' => array(
-							'top'    => 'clamp(2rem, 8vw, 4rem)',
-							'bottom' => 'clamp(2rem, 8vw, 4rem)',
+							'top'    => 'clamp(2.5rem, 8vw, 5rem)',
+							'bottom' => 'clamp(2.5rem, 8vw, 5rem)',
 							'left'   => '1.25rem',
 							'right'  => '1.25rem',
 						),
@@ -86,25 +105,26 @@ class Eotools_Page_Models {
 				'name'       => 'eo-link-card',
 				'label'      => __( 'Carte de lien', 'eo-tools' ),
 				'style_data' => array(
-					'border'  => array(
-						'color'  => 'rgba(127, 127, 127, 0.3)',
-						'radius' => '14px',
-						'style'  => 'solid',
-						'width'  => '1px',
-					),
 					'spacing' => array(
 						'padding' => array(
-							'top'    => '1rem',
-							'bottom' => '1rem',
-							'left'   => '1.25rem',
+							'top'    => '.875rem',
+							'bottom' => '.875rem',
+							'left'   => '1rem',
 							'right'  => '1.25rem',
 						),
 					),
-					// The first link of the card makes the whole card clickable.
-					'css'     => 'position:relative;transition:border-color .2s ease;&:hover{border-color:currentColor}&:focus-within{border-color:currentColor}& a::after{content:"";position:absolute;inset:0;border-radius:inherit}',
 				),
 			)
 		);
+	}
+
+	/**
+	 * Same styles in the block editor canvas.
+	 */
+	public static function enqueue_editor_styles() {
+		if ( is_admin() ) {
+			wp_enqueue_style( 'eo-tools-page-models', EO_TOOLS_URL . 'assets/css/page-models.css', array(), EO_TOOLS_VERSION );
+		}
 	}
 
 	/**
@@ -255,6 +275,29 @@ class Eotools_Page_Models {
 		}
 
 		wp_safe_redirect( get_edit_post_link( $page_id, 'raw' ) );
+		exit;
+	}
+	/**
+	 * Move a page created from a model to the trash (native WordPress trash:
+	 * it can be restored from Pages > Trash).
+	 */
+	public static function handle_trash() {
+		$page_id = isset( $_POST['page_id'] ) ? absint( $_POST['page_id'] ) : 0;
+		check_admin_referer( self::TRASH_ACTION . '_' . $page_id );
+
+		if ( ! $page_id || ! get_post_meta( $page_id, self::META_KEY, true ) || ! current_user_can( 'delete_post', $page_id ) ) {
+			wp_die( esc_html__( 'Vous n\'avez pas la permission de faire cela.', 'eo-tools' ), '', array( 'response' => 403 ) );
+		}
+
+		$trashed = wp_trash_post( $page_id );
+
+		wp_safe_redirect(
+			add_query_arg(
+				'eo_page_trashed',
+				$trashed ? '1' : '0',
+				admin_url( 'admin.php?page=eo-tools-landing-pages' )
+			)
+		);
 		exit;
 	}
 }
