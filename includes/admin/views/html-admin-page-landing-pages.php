@@ -160,6 +160,42 @@ $pages_data = array(
 		<?php endforeach; ?>
 	</div>
 
+	<!-- Modèles de pages (pages WordPress éditées avec l'éditeur natif) -->
+	<h2 class="eot-subtitle"><?php esc_html_e( 'Modèles de pages', 'eo-tools' ); ?></h2>
+	<div class="eot-grid eot-grid--tools">
+		<?php foreach ( \EoTools\Includes\Eotools_Page_Models::get_models() as $model_key => $model ) : ?>
+			<?php $model_pages = \EoTools\Includes\Eotools_Page_Models::get_model_pages( $model_key ); ?>
+			<div class="eot-card eot-tool">
+				<div class="eot-card__head">
+					<h3 class="eot-card__title"><?php echo esc_html( $model['title'] ); ?></h3>
+					<p><?php echo esc_html( $model['description'] ); ?></p>
+				</div>
+				<div class="eo-lp-model-actions">
+					<?php if ( \EoTools\Includes\Eotools_Page_Models::has_blank_template() ) : ?>
+						<a class="button button-primary" href="<?php echo esc_url( \EoTools\Includes\Eotools_Page_Models::get_create_url( $model_key, true ) ); ?>"><?php esc_html_e( 'Créer la page (sans en-tête ni pied de page)', 'eo-tools' ); ?></a>
+						<a class="button" href="<?php echo esc_url( \EoTools\Includes\Eotools_Page_Models::get_create_url( $model_key ) ); ?>"><?php esc_html_e( 'Créer la page (avec en-tête et pied de page)', 'eo-tools' ); ?></a>
+					<?php else : ?>
+						<a class="button button-primary" href="<?php echo esc_url( \EoTools\Includes\Eotools_Page_Models::get_create_url( $model_key ) ); ?>"><?php esc_html_e( 'Créer la page', 'eo-tools' ); ?></a>
+					<?php endif; ?>
+				</div>
+				<p class="eot-muted"><?php esc_html_e( 'La page est créée en brouillon et s\'ouvre dans l\'éditeur. Le modèle est aussi proposé dans Pages > Ajouter, catégorie « EO Tools ».', 'eo-tools' ); ?></p>
+				<?php if ( $model_pages ) : ?>
+					<ul class="eo-lp-model-pages">
+						<?php foreach ( $model_pages as $model_page ) : ?>
+							<li>
+								<a href="<?php echo esc_url( get_edit_post_link( $model_page ) ); ?>"><?php echo esc_html( get_the_title( $model_page ) ? get_the_title( $model_page ) : __( '(sans titre)', 'eo-tools' ) ); ?></a>
+								<span class="eot-muted">— <?php echo esc_html( get_post_status_object( get_post_status( $model_page ) )->label ); ?></span>
+								<?php if ( 'publish' === get_post_status( $model_page ) ) : ?>
+									· <a href="<?php echo esc_url( get_permalink( $model_page ) ); ?>" target="_blank"><?php esc_html_e( 'Voir', 'eo-tools' ); ?></a>
+								<?php endif; ?>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+			</div>
+		<?php endforeach; ?>
+	</div>
+
 	<!-- Panneau d'édition des pages -->
 	<div class="eo-lp-editor-panel" style="display: none;">
 		<div class="eo-lp-editor-header">

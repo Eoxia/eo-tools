@@ -517,3 +517,20 @@
 .eot-app .eo-lp-ip-add-controls input,
 .eot-app .eo-lp-ip-add-controls select,
 .eot-app .eo-lp-email-test-wrapper input { height: auto !important; }
+
+/* Page models */
+.eo-lp-model-pages {
+	margin: 0;
+	padding-top: 12px;
+	border-top: 1px solid var(--eot-border);
+}
+
+.eo-lp-model-pages li {
+	margin: 0 0 6px;
+}
+
+.eo-lp-model-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
