@@ -24,7 +24,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 <?php echo \EoTools\Includes\Eotools_Landing_Templates::description_to_blocks( $texts['description'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kses-filtered block markup. ?>
 <?php if ( '404' === $type ) : ?>
 
-<!-- wp:search <?php echo serialize_block_attributes( array( 'label' => __( 'Rechercher', 'eo-tools' ), 'showLabel' => false, 'placeholder' => __( 'Rechercher sur le site…', 'eo-tools' ), 'buttonText' => __( 'Rechercher', 'eo-tools' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- block attributes JSON. ?> /-->
+	<?php
+	$eo_tools_search_attributes = array(
+		'label'       => __( 'Rechercher', 'eo-tools' ),
+		'showLabel'   => false,
+		'placeholder' => __( 'Rechercher sur le site…', 'eo-tools' ),
+		'buttonText'  => __( 'Rechercher', 'eo-tools' ),
+	);
+	?>
+<!-- wp:search <?php echo serialize_block_attributes( $eo_tools_search_attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- block attributes JSON. ?> /-->
 
 <!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
 <div class="wp-block-buttons"><!-- wp:button -->

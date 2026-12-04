@@ -34,10 +34,6 @@
 			return 0.299 * r + 0.587 * g + 0.114 * b > 165 ? '#1d2327' : '#fff';
 		}
 
-		function value( $input, color ) {
-			return 'string' === typeof color ? color : $input.val();
-		}
-
 		function refresh() {
 			var accent = $accent.val() || $accent.data( 'fallback' );
 			preview.style.setProperty( '--eo-login-accent', accent );
@@ -52,7 +48,7 @@
 			var $input = $( this );
 			$input.wpColorPicker( {
 				change: function ( event, ui ) {
-					$input.val( value( $input, ui.color.toString() ) );
+					$input.val( ui.color.toString() );
 					refresh();
 				},
 				clear: function () {

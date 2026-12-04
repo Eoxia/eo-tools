@@ -16,6 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Native wp-login.php screens dressed by EO Tools: look, welcome message.
+ */
 class Eotools_Login_Screen {
 
 	/**
@@ -38,6 +41,9 @@ class Eotools_Login_Screen {
 	 */
 	const STYLE_ACTION = 'eo_tools_save_login_style';
 
+	/**
+	 * Hook into WordPress.
+	 */
 	public static function init() {
 		add_action( 'login_enqueue_scripts', array( __CLASS__, 'enqueue_styles' ) );
 		add_action( 'login_head', array( __CLASS__, 'print_font_faces' ) );
@@ -173,7 +179,7 @@ class Eotools_Login_Screen {
 		if ( ! preg_match( '/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $color, $m ) ) {
 			return '#fff';
 		}
-		$hex = 3 === strlen( $m[1] ) ? preg_replace( '/(.)/', '$1$1', $m[1] ) : $m[1];
+		$hex               = 3 === strlen( $m[1] ) ? preg_replace( '/(.)/', '$1$1', $m[1] ) : $m[1];
 		list( $r, $g, $b ) = array_map( 'hexdec', str_split( $hex, 2 ) );
 
 		return ( 0.299 * $r + 0.587 * $g + 0.114 * $b ) > 165 ? '#1d2327' : '#fff';

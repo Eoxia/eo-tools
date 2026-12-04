@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Coming soon, Maintenance and 404 pages as block templates.
+ */
 class Eotools_Landing_Templates {
 
 	/**
@@ -22,6 +25,9 @@ class Eotools_Landing_Templates {
 	 */
 	const OPTION = 'eo_tools_landing_pages_settings';
 
+	/**
+	 * Hook into WordPress.
+	 */
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register_templates' ) );
 	}
@@ -82,7 +88,10 @@ class Eotools_Landing_Templates {
 			),
 		);
 
-		$texts    = isset( $defaults[ $type ] ) ? $defaults[ $type ] : array( 'title' => '', 'description' => '' );
+		$texts    = isset( $defaults[ $type ] ) ? $defaults[ $type ] : array(
+			'title'       => '',
+			'description' => '',
+		);
 		$settings = get_option( self::OPTION, array() );
 
 		foreach ( array( 'title', 'description' ) as $key ) {

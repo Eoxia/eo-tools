@@ -207,8 +207,8 @@ $pages_data = array(
 				<div id="eo-lp-security-settings-wrapper">
 					<div id="eo-lp-register-inherit-banner" style="display: none; background: var(--eot-accent-soft); border: 1px solid var(--eot-border); border-radius: var(--eot-radius); padding: 12px; margin-bottom: 20px; color: var(--eot-text); font-size: 13px;">
 						<span class="dashicons dashicons-lock" style="vertical-align: middle; margin-right: 4px;"></span>
-						Paramètres en mode lecture seule (hérités). 
-						<a href="#" id="eo-lp-link-to-login" style="color: var(--eot-accent); font-weight: 600; text-decoration: underline;">Modifier les paramètres de la Connexion</a>
+						<?php esc_html_e( 'Paramètres en mode lecture seule (hérités).', 'eo-tools' ); ?>
+						<a href="#" id="eo-lp-link-to-login" style="color: var(--eot-accent); font-weight: 600; text-decoration: underline;"><?php esc_html_e( 'Modifier les paramètres de la Connexion', 'eo-tools' ); ?></a>
 					</div>
 					
 					<!-- Filtrage E-mails -->
