@@ -28,22 +28,10 @@ function eo_tools_landing_pages_ajax_save_settings() {
 	// Toggling active state only (fast toggle from list)
 	if ( isset( $_POST['active_toggle'] ) ) {
 		$active = !empty( $_POST['active'] ) && ( $_POST['active'] === 'true' || $_POST['active'] === '1' );
-		
-		// If turning Coming Soon or Maintenance to ON, make sure the other is turned OFF
-		if ( $active ) {
-			if ( 'coming_soon' === $type ) {
-				$settings['maintenance']['active'] = false;
-			} elseif ( 'maintenance' === $type ) {
-				$settings['coming_soon']['active'] = false;
-			}
-		}
 
-		$settings[$type]['active'] = $active;
-
-		update_option( 'eo_tools_landing_pages_settings', $settings );
 		wp_send_json_success( array(
 			'message'  => __( 'État mis à jour avec succès.', 'eo-tools' ),
-			'settings' => $settings,
+			'settings' => \EoTools\Includes\Eotools_Landing_Templates::set_active( $type, $active ),
 		) );
 	}
 

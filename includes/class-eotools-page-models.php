@@ -258,31 +258,48 @@ class Eotools_Page_Models {
 			wp_die( esc_html__( 'Vous n\'avez pas la permission de faire cela.', 'eo-tools' ), '', array( 'response' => 403 ) );
 		}
 
-		$pattern = \WP_Block_Patterns_Registry::get_instance()->get_registered( $models[ $model ]['pattern'] );
-		if ( ! $pattern || empty( $pattern['content'] ) ) {
-			wp_die( esc_html__( 'Le modèle de page est introuvable.', 'eo-tools' ) );
-		}
-
-		$postarr = array(
-			'post_type'    => 'page',
-			'post_status'  => 'draft',
-			'post_title'   => $models[ $model ]['page_title'],
-			'post_content' => $pattern['content'],
-			'meta_input'   => array( self::META_KEY => $model ),
-		);
-
-		if ( ! empty( $_GET['blank'] ) && self::has_blank_template() ) {
-			// Meta rather than page_template: wp_insert_post() only accepts the theme's own templates.
-			$postarr['meta_input']['_wp_page_template'] = self::BLANK_TEMPLATE;
-		}
-
-		$page_id = wp_insert_post( wp_slash( $postarr ), true );
+		$page_id = self::create_page( $model, ! empty( $_GET['blank'] ) );
 		if ( is_wp_error( $page_id ) ) {
 			wp_die( esc_html( $page_id->get_error_message() ) );
 		}
 
 		wp_safe_redirect( get_edit_post_link( $page_id, 'raw' ) );
 		exit;
+	}
+
+	/**
+	 * Create a draft page from a model.
+	 *
+	 * @param string $model Model key.
+	 * @param bool   $blank Use the template without header and footer (block themes only).
+	 * @param string $title Page title, the model's default title when empty.
+	 * @return int|\WP_Error Page ID.
+	 */
+	public static function create_page( $model, $blank = false, $title = '' ) {
+		$models = self::get_models();
+		if ( ! isset( $models[ $model ] ) ) {
+			return new \WP_Error( 'eo_tools_unknown_model', __( 'Modèle de page inconnu.', 'eo-tools' ) );
+		}
+
+		$pattern = \WP_Block_Patterns_Registry::get_instance()->get_registered( $models[ $model ]['pattern'] );
+		if ( ! $pattern || empty( $pattern['content'] ) ) {
+			return new \WP_Error( 'eo_tools_missing_pattern', __( 'Le modèle de page est introuvable.', 'eo-tools' ) );
+		}
+
+		$postarr = array(
+			'post_type'    => 'page',
+			'post_status'  => 'draft',
+			'post_title'   => '' !== $title ? $title : $models[ $model ]['page_title'],
+			'post_content' => $pattern['content'],
+			'meta_input'   => array( self::META_KEY => $model ),
+		);
+
+		if ( $blank && self::has_blank_template() ) {
+			// Meta rather than page_template: wp_insert_post() only accepts the theme's own templates.
+			$postarr['meta_input']['_wp_page_template'] = self::BLANK_TEMPLATE;
+		}
+
+		return wp_insert_post( wp_slash( $postarr ), true );
 	}
 
 	/**
