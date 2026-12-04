@@ -140,39 +140,87 @@ class Eotools_Login_Screen {
 	}
 
 	/**
-	 * Colors, fonts and logo of the site on wp-login.php.
+	 * Valid CSS color, or an empty string.
+	 *
+	 * @param string $value Color.
+	 * @return string
+	 */
+	private static function color( $value ) {
+		$value = trim( (string) $value );
+
+		return preg_match( '/^(#[0-9a-f]{3,8}|(rgba?|hsla?)\([0-9.,%\s\/]+\))$/i', $value ) ? $value : '';
+	}
+
+	/**
+	 * Text color readable on a hex background.
+	 *
+	 * @param string $color Background color.
+	 * @return string
+	 */
+	private static function contrast_text( $color ) {
+		if ( ! preg_match( '/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $color, $m ) ) {
+			return '#fff';
+		}
+		$hex = 3 === strlen( $m[1] ) ? preg_replace( '/(.)/', '$1$1', $m[1] ) : $m[1];
+		list( $r, $g, $b ) = array_map( 'hexdec', str_split( $hex, 2 ) );
+
+		return ( 0.299 * $r + 0.587 * $g + 0.114 * $b ) > 165 ? '#1d2327' : '#fff';
+	}
+
+	/**
+	 * Look of wp-login.php: a card on a background in the site's accent
+	 * color (theme.json button color or primary color), theme font and logo.
 	 */
 	public static function enqueue_styles() {
 		if ( ! self::is_dressed() ) {
 			return;
 		}
 
+		wp_enqueue_style( 'eo-tools-login-screen', EO_TOOLS_URL . 'assets/css/login-screen.css', array( 'login' ), EO_TOOLS_VERSION );
+
 		$styles = function_exists( 'wp_get_global_styles' )
 			? wp_get_global_styles( array(), array( 'transforms' => array( 'resolve-variables' ) ) )
 			: array();
 
-		$background  = self::style_value( $styles, array( 'color', 'background' ) );
-		$text        = self::style_value( $styles, array( 'color', 'text' ) );
-		$font        = self::style_value( $styles, array( 'typography', 'fontFamily' ) );
-		$button_bg   = self::style_value( $styles, array( 'elements', 'button', 'color', 'background' ) );
-		$button_text = self::style_value( $styles, array( 'elements', 'button', 'color', 'text' ) );
-		$radius      = self::style_value( $styles, array( 'elements', 'button', 'border', 'radius' ) );
+		$accent = self::color( self::style_value( $styles, array( 'elements', 'button', 'color', 'background' ) ) );
+		if ( '' === $accent && function_exists( 'wp_get_global_settings' ) ) {
+			$palette = wp_get_global_settings( array( 'color', 'palette' ) );
+			foreach ( array( 'theme', 'custom' ) as $origin ) {
+				foreach ( ( isset( $palette[ $origin ] ) && is_array( $palette[ $origin ] ) ) ? $palette[ $origin ] : array() as $entry ) {
+					if ( isset( $entry['slug'], $entry['color'] ) && in_array( $entry['slug'], array( 'primary', 'accent-1', 'accent' ), true ) ) {
+						$accent = self::color( $entry['color'] );
+						break 2;
+					}
+				}
+			}
+		}
 
-		$css  = 'body.login{' . self::declaration( 'background', $background ) . self::declaration( 'color', $text ) . self::declaration( 'font-family', $font ) . '}';
-		$css .= '.login #nav a,.login #backtoblog a,.login .privacy-policy-page-link a{' . self::declaration( 'color', $text ) . '}';
-		$css .= '.login .button-primary,.login .button-primary:hover,.login .button-primary:focus{' . self::declaration( 'background', $button_bg ) . self::declaration( 'border-color', $button_bg ) . self::declaration( 'color', $button_text ) . self::declaration( 'border-radius', $radius ) . '}';
-		$css .= '.login .eo-login-message{margin:0 0 24px;text-align:center}.login .eo-login-message>*{margin:0 0 8px}';
+		$vars = '';
+		if ( '' !== $accent ) {
+			$accent_text = self::color( self::style_value( $styles, array( 'elements', 'button', 'color', 'text' ) ) );
+			$vars       .= '--eo-login-accent:' . $accent . ';--eo-login-accent-text:' . ( $accent_text ? $accent_text : self::contrast_text( $accent ) ) . ';';
+		}
+		$font = self::declaration( 'font-family', self::style_value( $styles, array( 'typography', 'fontFamily' ) ) );
+		if ( $font ) {
+			$vars .= '--eo-login-font:' . substr( $font, strlen( 'font-family:' ), -1 ) . ';';
+		}
+		$radius = self::declaration( 'border-radius', self::style_value( $styles, array( 'elements', 'button', 'border', 'radius' ) ) );
+		if ( $radius ) {
+			$vars .= '--eo-login-radius:' . substr( $radius, strlen( 'border-radius:' ), -1 ) . ';';
+		}
+
+		$css = $vars ? 'body.login{' . $vars . '}' : '';
 
 		$logo_id = (int) get_theme_mod( 'custom_logo' );
 		$logo    = $logo_id ? wp_get_attachment_image_src( $logo_id, 'medium' ) : false;
 		if ( $logo ) {
-			$css .= '.login h1 a{background-image:url(' . esc_url_raw( $logo[0] ) . ');background-size:contain;background-position:center;width:100%;max-width:320px;height:84px}';
+			$css .= '.login h1 a{background-image:url(' . esc_url_raw( $logo[0] ) . ');background-size:contain;background-position:center;width:100%;max-width:260px;height:72px}';
 		} else {
 			// No logo: show the site name instead of the WordPress logo.
-			$css .= '.login h1 a{background:none;width:auto;height:auto;text-indent:0;font-size:26px;line-height:1.3;font-weight:600;' . self::declaration( 'color', $text ) . '}';
+			$css .= '.login h1 a{background:none;width:auto;height:auto;text-indent:0;font-size:24px;line-height:1.3;font-weight:700;color:var(--eo-login-accent)}';
 		}
 
-		wp_add_inline_style( 'login', $css );
+		wp_add_inline_style( 'eo-tools-login-screen', $css );
 	}
 
 	/**
