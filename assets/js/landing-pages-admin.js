@@ -49,29 +49,19 @@ jQuery(document).ready(function($) {
 		}
 	}
 
-	// Sync color picker with text inputs
-	function bindColorPicker(pickerId, textId) {
-		$(pickerId).on('input', function() {
-			$(textId).val($(this).val().toUpperCase());
-			showFormDirty();
-		});
-		$(textId).on('input', function() {
-			var val = $(this).val();
-			if (val.match(/^#[0-9A-F]{6}$/i)) {
-				$(pickerId).val(val);
-				showFormDirty();
-			}
-		});
-	}
-
-	bindColorPicker('#eo-lp-form-bg-color', '#eo-lp-form-bg-color-text');
-	bindColorPicker('#eo-lp-form-text-color', '#eo-lp-form-text-color-text');
-	bindColorPicker('#eo-lp-form-accent-color', '#eo-lp-form-accent-color-text');
-
 	// Mark form as dirty when inputs change
 	$('#eo-lp-editor-form input, #eo-lp-editor-form textarea, #eo-lp-editor-form select').on('input change', function() {
 		showFormDirty();
 	});
+
+	// Inline error on a card (no browser alert()).
+	function showCardError($card, msg) {
+		var $msg = $card.find('.eo-lp-card-error');
+		if (!$msg.length) {
+			$msg = $('<p class="eo-lp-card-error" role="alert"></p>').appendTo($card.find('.eo-lp-card-body'));
+		}
+		$msg.text(msg);
+	}
 
 	function showFormDirty() {
 		$('.eo-lp-editor-status-text')
@@ -162,14 +152,14 @@ jQuery(document).ready(function($) {
 				} else {
 					$checkbox.prop('checked', !active); // revert
 					$label.text(active ? 'INACTIF' : 'ACTIF');
-					alert(response.data.message || 'Erreur lors de la modification de l\'état.');
+					showCardError($card, response.data.message || eoToolsLandingPagesAdmin.labels.toggleError);
 				}
 			},
 			error: function() {
 				$checkbox.prop('disabled', false);
 				$checkbox.prop('checked', !active); // revert
 				$label.text(active ? 'INACTIF' : 'ACTIF');
-				alert('Impossible de contacter le serveur.');
+				showCardError($card, eoToolsLandingPagesAdmin.labels.serverError);
 			}
 		});
 	});
@@ -178,36 +168,6 @@ jQuery(document).ready(function($) {
 	$('.eo-lp-edit-btn').on('click', function() {
 		var type = $(this).data('type');
 		openEditor(type);
-	});
-
-	// Change labels dynamically based on selected style and type
-	function adjustFieldLabels() {
-		var style = $('#eo-lp-form-style').val();
-		var type = $('#eo-lp-form-type').val();
-		
-		var $accentGroup = $('#eo-lp-form-accent-color').closest('.eo-lp-form-group');
-		var $accentLabel = $accentGroup.find('label');
-
-		if (style === 'minimalist') {
-			// Minimalist style uses accent color for buttons (Login and 404 only)
-			if (type === 'coming_soon' || type === 'maintenance') {
-				// No buttons on Coming Soon / Maintenance in minimalist style
-				$accentGroup.hide();
-			} else {
-				$accentGroup.show();
-				$accentLabel.text('Couleur du bouton');
-			}
-		} else if (style === 'gradient') {
-			$accentGroup.show();
-			$accentLabel.text('Couleur de fin du dégradé');
-		} else if (style === 'glassmorphism') {
-			$accentGroup.show();
-			$accentLabel.text('Couleur secondaire (Effet verre)');
-		}
-	}
-
-	$('#eo-lp-form-style').on('change', function() {
-		adjustFieldLabels();
 	});
 
 	var localIpRules = [];
@@ -252,7 +212,7 @@ jQuery(document).ready(function($) {
 		var actionVal = $('#eo-lp-new-ip-action').val();
 
 		if (!ipVal) {
-			alert('Veuillez saisir une adresse IP ou un bloc CIDR.');
+			showFormError(eoToolsLandingPagesAdmin.labels.ipEmpty);
 			return;
 		}
 
@@ -260,7 +220,7 @@ jQuery(document).ready(function($) {
 		var ipv4CidrPattern = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?:\/[0-9]{1,2})?$/;
 		if (!ipv4CidrPattern.test(ipVal)) {
 			if (ipVal.indexOf(':') === -1) {
-				alert('Le format de l\'adresse IP ou CIDR est invalide (ex: 192.168.1.1 ou 192.168.1.0/24).');
+				showFormError(eoToolsLandingPagesAdmin.labels.ipInvalid);
 				return;
 			}
 		}
@@ -421,13 +381,13 @@ jQuery(document).ready(function($) {
 					}
 				} else {
 					$checkbox.prop('checked', !active);
-					alert(response.data.message || 'Erreur lors de la modification du filtrage e-mail.');
+					showCardError($card, response.data.message || eoToolsLandingPagesAdmin.labels.toggleError);
 				}
 			},
 			error: function() {
 				$checkbox.prop('disabled', false);
 				$checkbox.prop('checked', !active);
-				alert('Impossible de contacter le serveur.');
+				showCardError($card, eoToolsLandingPagesAdmin.labels.serverError);
 			}
 		});
 	});
@@ -601,42 +561,18 @@ jQuery(document).ready(function($) {
 		activeType = type;
 		var pageConfig = config[type] || {};
 		
-		// Fill form fields
 		$('#eo-lp-form-type').val(type);
-		$('#eo-lp-form-title').val(pageConfig.title || '');
-		$('#eo-lp-form-description').val(pageConfig.description || '');
-		$('#eo-lp-form-style').val(pageConfig.style || 'minimalist');
-
-		// Set color pickers and text values
-		$('#eo-lp-form-bg-color').val(pageConfig.bg_color || '#000000');
-		$('#eo-lp-form-bg-color-text').val((pageConfig.bg_color || '#000000').toUpperCase());
-
-		$('#eo-lp-form-text-color').val(pageConfig.text_color || '#ffffff');
-		$('#eo-lp-form-text-color-text').val((pageConfig.text_color || '#ffffff').toUpperCase());
-
-		$('#eo-lp-form-accent-color').val(pageConfig.accent_color || '#0066FF');
-		$('#eo-lp-form-accent-color-text').val((pageConfig.accent_color || '#0066FF').toUpperCase());
-
-		// Adjust fields display and labels
-		adjustFieldLabels();
-
-		// Toggle custom hints and security section depending on type
-		$('.eo-lp-form-login-hint').toggle(type === 'login');
-		$('.eo-lp-form-404-hint').toggle(type === '404');
 
 		if (type === 'login' || type === 'register') {
 			$('#eo-lp-login-security-section').show();
 
 			if (type === 'register') {
 				$('#eo-lp-register-inherit-group').show();
-				$('#eo-lp-register-success-action-group').show();
-				$('#eo-lp-form-success-action').val(pageConfig.success_action || 'none');
 				var inheritRules = pageConfig.inherit_login_rules === true || pageConfig.inherit_login_rules === 'true' || pageConfig.inherit_login_rules === 1 || pageConfig.inherit_login_rules === '1';
 				$('#eo-lp-inherit-login-rules').prop('checked', inheritRules).trigger('change');
 				$('.eo-lp-logs-box').hide();
 			} else {
 				$('#eo-lp-register-inherit-group').hide();
-				$('#eo-lp-register-success-action-group').hide();
 				$('#eo-lp-register-inherit-banner').hide();
 				$('#eo-lp-security-settings-wrapper input, #eo-lp-security-settings-wrapper textarea, #eo-lp-security-settings-wrapper select, #eo-lp-security-settings-wrapper button').prop('disabled', false);
 
@@ -682,11 +618,7 @@ jQuery(document).ready(function($) {
 		var cardTitle = card.find('.eo-lp-card-title').text();
 
 		$('.eo-lp-editor-icon').attr('class', 'dashicons eo-lp-editor-icon ' + cardIconClass);
-		$('.eo-lp-editor-title-text').text('Configuration - ' + cardTitle);
-
-		// Style edit button preview
-		var previewUrl = config.homeUrl + '?eo_preview_landing_page=' + type;
-		$('.eo-lp-form-preview-btn').attr('href', previewUrl);
+		$('.eo-lp-editor-title-text').text(eoToolsLandingPagesAdmin.labels.security + ' - ' + cardTitle);
 
 		// Clear status text
 		$('.eo-lp-editor-status-text').text('');
@@ -717,22 +649,10 @@ jQuery(document).ready(function($) {
 			action: 'eo_save_landing_page_settings',
 			nonce: eoToolsLandingPagesAdmin.nonce,
 			type: activeType,
-			title: $('#eo-lp-form-title').val(),
-			description: $('#eo-lp-form-description').val(),
-			style: $('#eo-lp-form-style').val(),
-			bg_color: $('#eo-lp-form-bg-color').val(),
-			text_color: $('#eo-lp-form-text-color').val(),
-			accent_color: $('#eo-lp-form-accent-color').val(),
 			active: $('.eo-lp-card[data-type="' + activeType + '"] .eo-lp-toggle-checkbox').is(':checked') ? 'true' : 'false'
 		};
 
 		if (activeType === 'login' || activeType === 'register') {
-			var wasDisabled = $('#eo-lp-email-filtering-active').prop('disabled');
-			if (wasDisabled) {
-				// if fields are disabled due to inheritance, we still save the disabled fields? 
-				// No, if inheriting, we just save the local ones as they were or empty. Wait, jQuery doesn't care about disabled for .val()!
-				// But we do care for is(':checked') which works on disabled checkboxes too.
-			}
 			formData.email_filtering_active = $('#eo-lp-email-filtering-active').is(':checked') ? 'true' : 'false';
 			formData.email_rules = $('#eo-lp-email-rules').val();
 			formData.ip_rules = $('#eo-lp-ip-rules-hidden').val();
@@ -741,7 +661,6 @@ jQuery(document).ready(function($) {
 				formData.log_limit = $('#eo-lp-log-limit').val();
 			} else if (activeType === 'register') {
 				formData.inherit_login_rules = $('#eo-lp-inherit-login-rules').is(':checked') ? 'true' : 'false';
-				formData.success_action = $('#eo-lp-form-success-action').val();
 			}
 		}
 

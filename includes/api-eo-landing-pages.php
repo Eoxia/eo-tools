@@ -61,72 +61,48 @@ function eo_tools_landing_pages_ajax_save_settings() {
 		) );
 	}
 
-	// Full details save
-	$title        = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
-	$description  = isset( $_POST['description'] ) ? wp_kses_post( wp_unslash( $_POST['description'] ) ) : '';
-	$style        = isset( $_POST['style'] ) ? sanitize_text_field( $_POST['style'] ) : 'minimalist';
-	$bg_color     = isset( $_POST['bg_color'] ) ? sanitize_hex_color( $_POST['bg_color'] ) : '';
-	$text_color   = isset( $_POST['text_color'] ) ? sanitize_hex_color( $_POST['text_color'] ) : '';
-	$accent_color = isset( $_POST['accent_color'] ) ? sanitize_hex_color( $_POST['accent_color'] ) : '';
-	$active       = isset( $_POST['active'] ) && ( $_POST['active'] === 'true' || $_POST['active'] === '1' );
-
-	if ( $active ) {
-		if ( 'coming_soon' === $type ) {
-			$settings['maintenance']['active'] = false;
-		} elseif ( 'maintenance' === $type ) {
-			$settings['coming_soon']['active'] = false;
-		}
+	// Full save: security settings of the login and registration screens.
+	// Page contents are edited in the WordPress editor (block templates and
+	// synced patterns); the former title/description stay as their defaults.
+	if ( 'login' !== $type && 'register' !== $type ) {
+		wp_send_json_error( array( 'message' => __( 'Le contenu de cette page se modifie dans l\'éditeur de WordPress.', 'eo-tools' ) ) );
 	}
 
-	$settings[$type] = array(
-		'active'       => $active,
-		'title'        => $title,
-		'description'  => $description,
-		'style'        => $style,
-		'bg_color'     => $bg_color,
-		'text_color'   => $text_color,
-		'accent_color' => $accent_color,
-	);
+	if ( ! isset( $settings[ $type ] ) || ! is_array( $settings[ $type ] ) ) {
+		$settings[ $type ] = array();
+	}
 
-	if ( 'login' === $type || 'register' === $type ) {
-		$email_filtering_active = isset( $_POST['email_filtering_active'] ) && ( $_POST['email_filtering_active'] === 'true' || $_POST['email_filtering_active'] === '1' );
-		$email_rules            = isset( $_POST['email_rules'] ) ? sanitize_textarea_field( wp_unslash( $_POST['email_rules'] ) ) : '';
+	$email_filtering_active = isset( $_POST['email_filtering_active'] ) && ( $_POST['email_filtering_active'] === 'true' || $_POST['email_filtering_active'] === '1' );
+	$email_rules            = isset( $_POST['email_rules'] ) ? sanitize_textarea_field( wp_unslash( $_POST['email_rules'] ) ) : '';
 
-		$ip_rules = array();
-		if ( isset( $_POST['ip_rules'] ) ) {
-			$decoded = json_decode( wp_unslash( $_POST['ip_rules'] ), true );
-			if ( is_array( $decoded ) ) {
-				foreach ( $decoded as $rule ) {
-					if ( isset( $rule['ip'] ) && isset( $rule['action'] ) ) {
-						$ip_rules[] = array(
-							'ip'     => sanitize_text_field( $rule['ip'] ),
-							'action' => in_array( $rule['action'], array( 'allow', 'block' ) ) ? $rule['action'] : 'block',
-						);
-					}
+	$ip_rules = array();
+	if ( isset( $_POST['ip_rules'] ) ) {
+		$decoded = json_decode( wp_unslash( $_POST['ip_rules'] ), true );
+		if ( is_array( $decoded ) ) {
+			foreach ( $decoded as $rule ) {
+				if ( isset( $rule['ip'] ) && isset( $rule['action'] ) ) {
+					$ip_rules[] = array(
+						'ip'     => sanitize_text_field( $rule['ip'] ),
+						'action' => in_array( $rule['action'], array( 'allow', 'block' ) ) ? $rule['action'] : 'block',
+					);
 				}
 			}
 		}
+	}
 
-		$settings[$type]['email_filtering_active'] = $email_filtering_active;
-		$settings[$type]['email_rules']            = $email_rules;
-		$settings[$type]['ip_rules']               = $ip_rules;
+	$settings[$type]['email_filtering_active'] = $email_filtering_active;
+	$settings[$type]['email_rules']            = $email_rules;
+	$settings[$type]['ip_rules']               = $ip_rules;
 
-		if ( 'login' === $type ) {
-			$log_limit = isset( $_POST['log_limit'] ) ? intval( $_POST['log_limit'] ) : 1000;
-			if ( $log_limit <= 0 ) {
-				$log_limit = 1000;
-			}
-			$settings['login']['log_limit'] = $log_limit;
-		} elseif ( 'register' === $type ) {
-			$inherit_login_rules = isset( $_POST['inherit_login_rules'] ) && ( $_POST['inherit_login_rules'] === 'true' || $_POST['inherit_login_rules'] === '1' );
-			$settings['register']['inherit_login_rules'] = $inherit_login_rules;
-			
-			$success_action = isset( $_POST['success_action'] ) ? sanitize_text_field( $_POST['success_action'] ) : 'none';
-			if ( ! in_array( $success_action, array( 'none', 'timer', 'tictactoe', 'flappybird' ) ) ) {
-				$success_action = 'none';
-			}
-			$settings['register']['success_action'] = $success_action;
+	if ( 'login' === $type ) {
+		$log_limit = isset( $_POST['log_limit'] ) ? intval( $_POST['log_limit'] ) : 1000;
+		if ( $log_limit <= 0 ) {
+			$log_limit = 1000;
 		}
+		$settings['login']['log_limit'] = $log_limit;
+	} elseif ( 'register' === $type ) {
+		$inherit_login_rules = isset( $_POST['inherit_login_rules'] ) && ( $_POST['inherit_login_rules'] === 'true' || $_POST['inherit_login_rules'] === '1' );
+		$settings['register']['inherit_login_rules'] = $inherit_login_rules;
 	}
 
 	update_option( 'eo_tools_landing_pages_settings', $settings );

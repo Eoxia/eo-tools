@@ -461,6 +461,10 @@ class Eotools_Menu {
 					'logsCleared' => __( 'Journal vidé.', 'eo-tools' ),
 					'logsError'   => __( 'Erreur lors de la suppression des logs.', 'eo-tools' ),
 					'serverError' => __( 'Impossible de contacter le serveur.', 'eo-tools' ),
+					'security'    => __( 'Sécurité', 'eo-tools' ),
+					'toggleError' => __( 'La modification n\'a pas pu être enregistrée.', 'eo-tools' ),
+					'ipEmpty'     => __( 'Veuillez saisir une adresse IP ou un bloc CIDR.', 'eo-tools' ),
+					'ipInvalid'   => __( 'Le format de l\'adresse IP ou CIDR est invalide (ex : 192.168.1.1 ou 192.168.1.0/24).', 'eo-tools' ),
 				),
 			) );
 		}
