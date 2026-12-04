@@ -878,3 +878,22 @@
 		position: static;
 	}
 }
+
+/* Card footer: the edit button and the icon buttons stay on one line. */
+.eot-app .eo-lp-card-footer {
+	flex-wrap: nowrap;
+	gap: 4px;
+}
+
+.eot-app .eo-lp-card-footer .eo-lp-card-main-btn {
+	min-width: 0;
+	padding: 4px 6px !important;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.eot-app .eo-lp-card-footer .eo-lp-icon-btn {
+	width: 30px;
+	min-width: 30px;
+}

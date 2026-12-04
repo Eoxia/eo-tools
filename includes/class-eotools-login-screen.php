@@ -189,6 +189,7 @@ class Eotools_Login_Screen {
 			return;
 		}
 
+		self::enqueue_message_block_styles();
 		wp_enqueue_style( 'eo-tools-login-screen', EO_TOOLS_URL . 'assets/css/login-screen.css', array( 'login' ), EO_TOOLS_VERSION );
 
 		$style  = self::get_style();
@@ -220,10 +221,10 @@ class Eotools_Login_Screen {
 		$logo_id = (int) get_theme_mod( 'custom_logo' );
 		$logo    = $logo_id ? wp_get_attachment_image_src( $logo_id, 'medium' ) : false;
 		if ( $logo ) {
-			$css .= '.login h1 a{background-image:url(' . esc_url_raw( $logo[0] ) . ');background-size:contain;background-position:center;width:100%;max-width:260px;height:72px}';
+			$css .= '#login > h1 a{background-image:url(' . esc_url_raw( $logo[0] ) . ');background-size:contain;background-position:center;width:100%;max-width:260px;height:72px}';
 		} else {
 			// No logo: show the site name instead of the WordPress logo.
-			$css .= '.login h1 a{background:none;width:auto;height:auto;text-indent:0;font-size:24px;line-height:1.3;font-weight:700;color:var(--eo-login-accent)}';
+			$css .= '#login > h1 a{background:none;width:auto;height:auto;text-indent:0;font-size:24px;line-height:1.3;font-weight:700;color:var(--eo-login-accent)}';
 		}
 
 		if ( '' !== $style['css'] ) {
@@ -384,6 +385,67 @@ class Eotools_Login_Screen {
 	}
 
 	/**
+	 * Rendered welcome message of the current screen, cached: it is rendered
+	 * before the <head> is printed so the styles of its blocks load there.
+	 *
+	 * @var string|null
+	 */
+	private static $message_html = null;
+
+	/**
+	 * Render the welcome message of the current screen.
+	 *
+	 * @return string Empty when there is none.
+	 */
+	private static function render_message() {
+		if ( null !== self::$message_html ) {
+			return self::$message_html;
+		}
+
+		self::$message_html = '';
+
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only routing.
+		if ( ! in_array( $action, array( 'login', 'register' ), true ) ) {
+			return '';
+		}
+
+		$screen  = self::current_screen();
+		$post    = self::get_message_post( $screen );
+		$content = $post ? ( 'publish' === $post->post_status ? $post->post_content : '' ) : self::get_default_message( $screen );
+		if ( '' !== trim( $content ) ) {
+			self::$message_html = do_blocks( $content );
+		}
+
+		return self::$message_html;
+	}
+
+	/**
+	 * Styles the blocks of the welcome message need, which wp-login.php does
+	 * not load: block library CSS (each rendered block enqueues its own),
+	 * theme.json presets (.has-white-color…) and layout, block supports.
+	 */
+	private static function enqueue_message_block_styles() {
+		if ( '' === self::render_message() ) {
+			return;
+		}
+
+		wp_enqueue_style( 'wp-block-library' );
+
+		$css = '';
+		if ( function_exists( 'wp_get_global_stylesheet' ) ) {
+			$css .= wp_get_global_stylesheet( array( 'variables', 'presets', 'base-layout-styles' ) );
+		}
+		if ( function_exists( 'wp_style_engine_get_stylesheet_from_context' ) ) {
+			$css .= wp_style_engine_get_stylesheet_from_context( 'block-supports', array( 'optimize' => true ) );
+		}
+		if ( '' !== $css ) {
+			wp_register_style( 'eo-tools-login-blocks', false, array( 'wp-block-library' ), EO_TOOLS_VERSION );
+			wp_add_inline_style( 'eo-tools-login-blocks', $css );
+			wp_enqueue_style( 'eo-tools-login-blocks' );
+		}
+	}
+
+	/**
 	 * Welcome message above the native form.
 	 *
 	 * @param string $message Messages already set by WordPress or plugins.
@@ -394,19 +456,9 @@ class Eotools_Login_Screen {
 			return $message;
 		}
 
-		$screen = self::current_screen();
-		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only routing.
-		if ( ! in_array( $action, array( 'login', 'register' ), true ) ) {
-			return $message;
-		}
+		$html = self::render_message();
 
-		$post    = self::get_message_post( $screen );
-		$content = $post ? ( 'publish' === $post->post_status ? $post->post_content : '' ) : self::get_default_message( $screen );
-		if ( '' === trim( $content ) ) {
-			return $message;
-		}
-
-		return '<div class="eo-login-message">' . do_blocks( $content ) . '</div>' . $message;
+		return '' === $html ? $message : '<div class="eo-login-message">' . $html . '</div>' . $message;
 	}
 
 	/**
