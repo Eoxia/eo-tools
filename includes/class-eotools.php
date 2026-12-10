@@ -388,7 +388,7 @@ class Eotools {
 		$table_redirections = $wpdb->prefix . 'eotools_redirections';
 		$db_version = get_option( 'eo_tools_db_version', '0' );
 		
-		if ( version_compare( $db_version, '1.8.0', '<' ) || $wpdb->get_var( "SHOW TABLES LIKE '$table_login'" ) !== $table_login ) {
+		if ( version_compare( $db_version, '1.8.1', '<' ) || $wpdb->get_var( "SHOW TABLES LIKE '$table_login'" ) !== $table_login ) {
 			$charset_collate = $wpdb->get_charset_collate();
 			
 			$sql = "CREATE TABLE $table_login (
@@ -471,7 +471,7 @@ class Eotools {
 				status varchar(50) DEFAULT 'redirected' NOT NULL,
 				created_at datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				PRIMARY KEY  (id),
-				UNIQUE KEY url (url),
+				UNIQUE KEY url (url(191)),
 				KEY status (status)
 			) $charset_collate;
 			CREATE TABLE $table_404 (
@@ -489,7 +489,7 @@ class Eotools {
 			require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
 			dbDelta( $sql );
 			
-			update_option( 'eo_tools_db_version', '1.8.0' );
+			update_option( 'eo_tools_db_version', '1.8.1' );
 		}
 	}
 
