@@ -375,6 +375,7 @@ $select_row = function ( $name, $id, $label ) use ( $form_id ) {
 if ( ! empty( $pending_seo ) ) :
 	$seo_redirections = wp_list_filter( $pending_seo, array( 'kind' => Eotools_Mcp_Seo_Changes::KIND_REDIRECTION ) );
 	$seo_terms        = wp_list_filter( $pending_seo, array( 'kind' => Eotools_Mcp_Seo_Changes::KIND_TERM ) );
+	$seo_media        = wp_list_filter( $pending_seo, array( 'kind' => Eotools_Mcp_Seo_Changes::KIND_MEDIA ) );
 	$field_labels     = Eotools_Mcp_Seo_Provider::get_field_labels();
 
 	/**
@@ -503,6 +504,72 @@ if ( ! empty( $pending_seo ) ) :
 						<td>
 							<?php if ( Eotools_Mcp_Seo_Changes::has_conflict( $change ) ) : ?>
 								<span class="eo-mcp-badge is-warning"><?php esc_html_e( 'Archive modifiée depuis', 'eo-tools' ); ?></span>
+							<?php else : ?>
+								<span class="eo-mcp-badge"><?php esc_html_e( 'En attente', 'eo-tools' ); ?></span>
+							<?php endif; ?>
+						</td>
+						<td class="eo-mcp-actions">
+							<?php $seo_buttons( $change ); ?>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+	<?php endif; ?>
+
+	<?php if ( $seo_media ) : ?>
+		<?php
+		$media_labels = array(
+			'alt'     => __( 'Texte alternatif', 'eo-tools' ),
+			'title'   => __( 'Titre', 'eo-tools' ),
+			'caption' => __( 'Légende', 'eo-tools' ),
+		);
+		?>
+		<h2 class="eo-mcp-group-title"><?php esc_html_e( 'Textes des médias', 'eo-tools' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Texte alternatif, titre et légende des images de la médiathèque. Le texte alternatif sert pour les images mises en avant et les nouvelles insertions ; une image déjà placée dans un contenu garde le texte de son bloc.', 'eo-tools' ); ?></p>
+		<table class="widefat striped eo-mcp-proposals">
+			<thead>
+				<tr>
+					<?php $select_all( 'eo-mcp-select-media' ); ?>
+					<th><?php esc_html_e( 'Image', 'eo-tools' ); ?></th>
+					<th><?php esc_html_e( 'Modifications (avant → après)', 'eo-tools' ); ?></th>
+					<th><?php esc_html_e( 'État', 'eo-tools' ); ?></th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ( $seo_media as $change ) : ?>
+					<?php
+					$change_data = $change['data'];
+					$media_id    = (int) $change_data['id'];
+					$edit_link   = get_edit_post_link( $media_id );
+					?>
+					<tr>
+						<?php $select_row( 'seo_changes', $change['id'], $change_data['name'] ); ?>
+						<td class="eo-mcp-media">
+							<?php echo wp_get_attachment_image( $media_id, array( 80, 80 ) ); ?>
+							<strong>
+								<?php if ( $edit_link ) : ?>
+									<a href="<?php echo esc_url( $edit_link ); ?>" target="_blank"><?php echo esc_html( $change_data['name'] ); ?></a>
+								<?php else : ?>
+									<?php echo esc_html( $change_data['name'] ); ?>
+								<?php endif; ?>
+							</strong>
+						</td>
+						<td>
+							<ul class="eo-mcp-changes">
+								<?php foreach ( $change_data['changes'] as $field => $value ) : ?>
+									<li>
+										<strong><?php echo esc_html( isset( $media_labels[ $field ] ) ? $media_labels[ $field ] : $field ); ?></strong> :
+										<span class="description"><?php echo esc_html( '' !== (string) $change_data['before'][ $field ] ? wp_strip_all_tags( $change_data['before'][ $field ] ) : '—' ); ?></span>
+										→ <?php echo esc_html( '' !== (string) $value ? wp_strip_all_tags( $value ) : '—' ); ?>
+									</li>
+								<?php endforeach; ?>
+							</ul>
+						</td>
+						<td>
+							<?php if ( Eotools_Mcp_Seo_Changes::has_conflict( $change ) ) : ?>
+								<span class="eo-mcp-badge is-warning"><?php esc_html_e( 'Média modifié depuis', 'eo-tools' ); ?></span>
 							<?php else : ?>
 								<span class="eo-mcp-badge"><?php esc_html_e( 'En attente', 'eo-tools' ); ?></span>
 							<?php endif; ?>

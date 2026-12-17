@@ -1,7 +1,8 @@
 <?php
 /**
- * SEO changes prepared by the AI that are not contents: 301 redirections and
- * SEO fields of taxonomy terms (categories, tags…).
+ * SEO changes prepared by the AI that are not contents: 301 redirections,
+ * SEO fields of taxonomy terms (categories, tags…) and texts of media
+ * (alternative text, title, caption).
  *
  * Like the other proposals, they wait in the "À valider" tab of EO Tools >
  * MCP and only a human applies them. They are small, so they live in one
@@ -24,6 +25,12 @@ class Eotools_Mcp_Seo_Changes {
 
 	const KIND_REDIRECTION = 'redirection';
 	const KIND_TERM        = 'term';
+	const KIND_MEDIA       = 'media';
+
+	/**
+	 * Fields of a media change, as named for the AI.
+	 */
+	const MEDIA_FIELDS = array( 'alt', 'title', 'caption' );
 
 	public static function init() {
 		add_action( 'admin_post_eo_tools_apply_seo_change', array( __CLASS__, 'handle_apply' ) );
@@ -179,6 +186,9 @@ class Eotools_Mcp_Seo_Changes {
 		if ( self::KIND_TERM === $item['kind'] ) {
 			return current_user_can( 'edit_term', (int) $item['data']['term_id'] );
 		}
+		if ( self::KIND_MEDIA === $item['kind'] ) {
+			return current_user_can( 'edit_post', (int) $item['data']['id'] );
+		}
 
 		// Same right as the EO Tools > 404-Erreur screen.
 		return current_user_can( 'manage_options' );
@@ -193,6 +203,8 @@ class Eotools_Mcp_Seo_Changes {
 	public static function apply( $item ) {
 		if ( self::KIND_REDIRECTION === $item['kind'] ) {
 			$result = Eotools_Mcp_Redirections::save( $item['data']['from'], $item['data']['to'] );
+		} elseif ( self::KIND_MEDIA === $item['kind'] ) {
+			$result = self::apply_media( $item['data'] );
 		} else {
 			$result = self::apply_term( $item['data'] );
 		}
@@ -232,12 +244,69 @@ class Eotools_Mcp_Seo_Changes {
 	}
 
 	/**
-	 * Whether the term changed since the proposal (someone edited it meanwhile).
+	 * @param array $data Media change: id, changes (alt, title, caption), before.
+	 * @return true|\WP_Error
+	 */
+	private static function apply_media( $data ) {
+		$id = (int) $data['id'];
+		if ( ! get_post( $id ) || 'attachment' !== get_post_type( $id ) ) {
+			return new \WP_Error( 'eo_tools_media_missing', __( 'Ce média n\'existe plus.', 'eo-tools' ) );
+		}
+
+		$changes = $data['changes'];
+		if ( isset( $changes['alt'] ) ) {
+			update_post_meta( $id, '_wp_attachment_image_alt', wp_slash( $changes['alt'] ) );
+		}
+
+		$post = array();
+		if ( isset( $changes['title'] ) ) {
+			$post['post_title'] = $changes['title'];
+		}
+		if ( isset( $changes['caption'] ) ) {
+			$post['post_excerpt'] = $changes['caption'];
+		}
+		if ( $post ) {
+			$result = wp_update_post( wp_slash( array_merge( array( 'ID' => $id ), $post ) ), true );
+			if ( is_wp_error( $result ) ) {
+				return $result;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Current texts of a media, as shown before / after in the admin.
 	 *
-	 * @param array $item Term change.
+	 * @param int $id Attachment ID.
+	 * @return array Keys alt, title and caption.
+	 */
+	public static function media_snapshot( $id ) {
+		$post = get_post( $id );
+
+		return array(
+			'alt'     => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
+			'title'   => $post ? $post->post_title : '',
+			'caption' => $post ? $post->post_excerpt : '',
+		);
+	}
+
+	/**
+	 * Whether the term or media changed since the proposal (someone edited it meanwhile).
+	 *
+	 * @param array $item Term or media change.
 	 * @return bool
 	 */
 	public static function has_conflict( $item ) {
+		if ( self::KIND_MEDIA === $item['kind'] ) {
+			if ( 'attachment' !== get_post_type( (int) $item['data']['id'] ) ) {
+				return true;
+			}
+			// Only the proposed fields matter.
+			$now = array_intersect_key( self::media_snapshot( (int) $item['data']['id'] ), $item['data']['changes'] );
+
+			return array_intersect_key( $item['data']['before'], $item['data']['changes'] ) !== $now;
+		}
 		if ( self::KIND_TERM !== $item['kind'] ) {
 			return false;
 		}

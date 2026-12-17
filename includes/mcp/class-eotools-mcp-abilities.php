@@ -132,7 +132,7 @@ class Eotools_Mcp_Abilities {
 			'eo-tools/check-render'            => __( 'Vérifie le rendu d\'une page et signale les erreurs visibles.', 'eo-tools' ),
 			'eo-tools/search-images'           => __( 'Cherche des photos libres et gratuites (Openverse, sinon Wikimedia Commons).', 'eo-tools' ),
 			'eo-tools/import-image'            => __( 'Ajoute une image à la médiathèque (Openverse, adresse, SVG, image générée).', 'eo-tools' ),
-			'eo-tools/update-media'            => __( 'Complète le texte alternatif, le titre et la légende des images de la médiathèque.', 'eo-tools' ),
+			'eo-tools/update-media'            => __( 'Propose le texte alternatif, le titre et la légende des images de la médiathèque, que vous appliquez ou rejetez.', 'eo-tools' ),
 			'eo-tools/list-blocks'             => __( 'Liste les blocs disponibles (WordPress et EO Blocks).', 'eo-tools' ),
 			'eo-tools/get-block'               => __( 'Lit le mode d\'emploi d\'un bloc et ses réglages.', 'eo-tools' ),
 			'eo-tools/list-plugins'            => __( 'Liste les extensions installées et leur état.', 'eo-tools' ),

@@ -1913,7 +1913,7 @@ class Eotools_Mcp_Seo {
 			'issue'       => 'media_without_alt',
 			'label'       => __( 'Images de la médiathèque sans texte alternatif', 'eo-tools' ),
 			'severity'    => 'info',
-			'description' => __( 'Regardez chaque image ("url") pour écrire un texte alternatif qui la décrit, puis enregistrez-les avec eo-tools/update-media. Le texte de la médiathèque sert pour les images mises en avant et les nouvelles insertions ; les images déjà placées dans un contenu gardent le texte de leur bloc (problème "images_without_alt", à corriger avec eo-tools/propose-update).', 'eo-tools' ),
+			'description' => __( 'Regardez chaque image ("url") pour écrire un texte alternatif qui la décrit, puis proposez-les avec eo-tools/update-media (l\'utilisateur les valide). Le texte de la médiathèque sert pour les images mises en avant et les nouvelles insertions ; les images déjà placées dans un contenu gardent le texte de leur bloc (problème "images_without_alt", à corriger avec eo-tools/propose-update).', 'eo-tools' ),
 			'items'       => $items,
 			'total'       => $total,
 			'total_pages' => (int) ceil( $total / $per_page ),
