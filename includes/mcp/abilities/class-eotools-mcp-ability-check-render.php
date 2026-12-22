@@ -66,7 +66,12 @@ class Eotools_Mcp_Ability_Check_Render extends Eotools_Mcp_Ability {
 			return current_user_can( Eotools_Mcp_Templates::CAPABILITY );
 		}
 
-		return ! empty( $input['id'] ) && get_post( (int) $input['id'] ) && current_user_can( 'edit_post', (int) $input['id'] );
+		// Unknown content: let execute() answer "not found" instead of "permission denied".
+		if ( empty( $input['id'] ) || ! get_post( (int) $input['id'] ) ) {
+			return current_user_can( 'edit_posts' );
+		}
+
+		return current_user_can( 'edit_post', (int) $input['id'] );
 	}
 
 	public function execute( $input ) {

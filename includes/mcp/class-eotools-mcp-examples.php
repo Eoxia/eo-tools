@@ -2,7 +2,8 @@
 /**
  * Examples of what to ask the AI, in plain words, grouped by need.
  *
- * Shown in EO Tools > MCP > "Que demander à l'IA ?". An example is only listed
+ * Shown in EO Tools > MCP > "Que demander à l'IA ?" and given to the AI by
+ * eo-tools/list-examples. An example is only listed
  * when the abilities it needs exist on this site and are enabled.
  *
  * @package EoTools
@@ -250,10 +251,19 @@ class Eotools_Mcp_Examples {
 	/**
 	 * Examples that work on this site. Topics left without example are removed.
 	 *
+	 * @param bool $for_user Also leave out what the current user may not do.
 	 * @return array[] Same format as get_all().
 	 */
-	public static function get_available() {
+	public static function get_available( $for_user = false ) {
 		$enabled = Eotools_Mcp_Abilities::get_enabled();
+		if ( $for_user ) {
+			$enabled = array_filter(
+				$enabled,
+				function ( $ability ) {
+					return $ability->has_permission( array() );
+				}
+			);
+		}
 		$effects = self::get_effects();
 		$topics  = array();
 

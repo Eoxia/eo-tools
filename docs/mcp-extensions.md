@@ -164,7 +164,7 @@ add_filter( 'eo_tools_mcp_proposal_types', function ( $types ) {
 
 ### 6.3 Exemples de l'onglet « Que demander à l'IA ? »
 
-Les exemples sont dans `Eotools_Mcp_Examples`. Un exemple n'est affiché que si les abilities listées dans `needs` existent et sont activées. Une extension ajoute les siens avec le filtre `eo_tools_mcp_examples` :
+Les exemples sont dans `Eotools_Mcp_Examples`. L'IA reçoit la même liste avec `eo-tools/list-examples` (« Que peux-tu faire pour moi ? »), limitée aux droits de l'utilisateur connecté. Un exemple n'est affiché que si les abilities listées dans `needs` existent et sont activées. Une extension ajoute les siens avec le filtre `eo_tools_mcp_examples` :
 
 ```php
 add_filter( 'eo_tools_mcp_examples', function ( $topics ) {
