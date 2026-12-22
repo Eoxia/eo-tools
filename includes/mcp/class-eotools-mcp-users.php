@@ -3,7 +3,7 @@
  * Users: the AI asks for a new account, an administrator approves it.
  *
  * - The account is only created when an administrator approves the request in
- *   EO Tools > MCP > Autorisations, after typing their password again.
+ *   EO Tools > MCP > Accès et clés, after typing their password again.
  * - Only roles unable to manage the site can be given (editor and below).
  * - The AI never sees a password: WordPress e-mails the new user a link to
  *   choose one.

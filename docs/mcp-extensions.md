@@ -7,7 +7,7 @@ L'IA connectée à EO Tools peut lire et modifier les réglages de certaines ext
 - **Pas d'accès libre aux options.** Chaque extension prise en charge a un *adaptateur* qui expose une liste fermée de réglages, avec leur type et leurs limites. Il les enregistre avec l'API de l'extension, comme le ferait son propre écran de réglages.
 - **Tout ou rien.** Toutes les valeurs sont vérifiées avant l'enregistrement. Si une seule est refusée, rien n'est modifié.
 - **Journal.** Chaque changement est noté avec son ancienne valeur, dans le même journal que les réglages WordPress (option `eo_tools_mcp_settings_log`), dans le contexte `extension#cible`.
-- **Les secrets ne passent jamais par l'IA.** Les mots de passe et clés secrètes sont saisis par un administrateur dans *EO Tools > MCP > Autorisations*, section « Clés secrètes des extensions ». L'IA voit seulement si la clé est renseignée, et le lien à donner à l'utilisateur.
+- **Les secrets ne passent jamais par l'IA.** Les mots de passe et clés secrètes sont saisis par un administrateur dans *EO Tools > MCP > Accès et clés* (onglet affiché quand un accès ou une clé est attendu, sinon par le lien en bas de *Permissions*), section « Clés secrètes des extensions ». L'IA voit seulement si la clé est renseignée, et le lien à donner à l'utilisateur.
 - **Ce qui revient à un humain reste à un humain.** C'est le cas de la licence, de la connexion d'un compte, et de toute modification des fichiers du serveur (`.htaccess`, `wp-config.php`, `.user.ini`). L'adaptateur l'indique dans `status`, avec le lien de l'écran à utiliser.
 - **L'extension doit être active.** L'IA l'installe (`eo-tools/install-plugin`), puis demande l'autorisation de l'activer (`eo-tools/request-elevation`).
 
@@ -21,7 +21,7 @@ L'IA connectée à EO Tools peut lire et modifier les réglages de certaines ext
 | `includes/mcp/abilities/class-eotools-mcp-ability-get-plugin-settings.php` | Outil `eo-tools/get-plugin-settings` (lecture) |
 | `includes/mcp/abilities/class-eotools-mcp-ability-update-plugin-settings.php` | Outil `eo-tools/update-plugin-settings` (niveau « Sensible ») |
 | `includes/mcp/class-eotools-mcp-cookies.php` | Scan, liste et validation des cookies d'EO Tools, pour les outils `eo-tools/scan-cookies` et `eo-tools/update-cookies` (le scan lui-même est dans `includes/api-eo-detailed-scan.php`, partagé avec l'écran) |
-| `includes/admin/views/html-admin-mcp-elevation.php` | Onglet « Autorisations », dont la section des clés secrètes |
+| `includes/admin/views/html-admin-mcp-elevation.php` | Onglet « Accès et clés », dont la section des clés secrètes |
 
 Le titre SEO, la méta description et les autres champs SEO d'une page ou d'une catégorie ne sont pas des réglages d'extension. Ils passent par les passerelles SEO (section 5).
 
@@ -107,7 +107,7 @@ wp_register_ability(
 	array(
 		'label'               => __( 'État des synchros', 'wpshop' ),
 		'description'         => '…', // Lu par l'IA.
-		'category'            => 'wpshop', // Catégorie enregistrée par l'extension : un groupe dans l'onglet Abilities.
+		'category'            => 'wpshop', // Catégorie enregistrée par l'extension : un groupe dans l'onglet Permissions.
 		'input_schema'        => array( … ),
 		'execute_callback'    => …,
 		'permission_callback' => …,
@@ -123,7 +123,7 @@ wp_register_ability(
 );
 ```
 
-- Elle apparaît dans l'onglet **Abilities**, section « Autres extensions », dans le groupe de sa catégorie, avec « Fournie par … ».
+- Elle apparaît dans l'onglet **Permissions**, section « Autres extensions », dans le groupe de sa catégorie, avec « Fournie par … ».
 - Les interrupteurs et les boutons par niveau de risque s'appliquent comme pour les abilities d'EO Tools. Désactivée, elle n'est plus servie sur le serveur MCP d'EO Tools.
 - Une ability sans `meta.eo_tools` n'est jamais relayée (par exemple celles de Yoast, utilisées seulement en interne par la passerelle Yoast).
 - Code : `Eotools_Mcp_Abilities::get_third_party()` et `Abilities\Eotools_Mcp_Ability_Third_Party`.
@@ -161,3 +161,18 @@ add_filter( 'eo_tools_mcp_proposal_types', function ( $types ) {
 - EO Tools vérifie la capacité et que l'élément est toujours en attente avant d'appeler `apply` ou `reject`. Un échec est compté dans « éléments non traités » avec son message ; les autres éléments du lot continuent.
 - Aucune ability ne doit appeler `apply` : la validation reste humaine.
 - Code : `Eotools_Mcp_Proposal_Types`, branché dans `Eotools_Mcp_Validation::handle_bulk()`.
+
+### 6.3 Exemples de l'onglet « Que demander à l'IA ? »
+
+Les exemples sont dans `Eotools_Mcp_Examples`. Un exemple n'est affiché que si les abilities listées dans `needs` existent et sont activées. Une extension ajoute les siens avec le filtre `eo_tools_mcp_examples` :
+
+```php
+add_filter( 'eo_tools_mcp_examples', function ( $topics ) {
+	$topics['shop']['examples'][] = array(
+		'text'   => __( 'Une phrase simple, comme on la dirait à quelqu\'un.', 'mon-extension' ),
+		'effect' => 'read', // read | draft | validate | direct : ce qui se passe vraiment sur le site.
+		'needs'  => array( 'wpshop/get-product' ),
+	);
+	return $topics;
+} );
+```

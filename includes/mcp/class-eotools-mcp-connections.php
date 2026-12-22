@@ -149,6 +149,15 @@ class Eotools_Mcp_Connections {
 	}
 
 	/**
+	 * Whether the current user has a connection their AI already used.
+	 *
+	 * @return bool
+	 */
+	public static function has_used() {
+		return (bool) array_filter( wp_list_pluck( self::get_all(), 'last_seen' ) );
+	}
+
+	/**
 	 * Revokes one EO Tools connection of the current user.
 	 *
 	 * @param string $uuid Application Password UUID.
