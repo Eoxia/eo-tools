@@ -1,7 +1,10 @@
 <?php
 /**
- * Ability: update the alternative text, title and caption of media.
+ * Ability: propose the alternative text, title and caption of media.
  *
+ * The texts can be seen by visitors (featured images, new insertions), so they
+ * wait in EO Tools > MCP > À valider and only a human applies them. The slug
+ * stays "update-media": MCP clients keep the tool list they first received.
  * Only the media library changes: images already placed in a content keep the
  * text of their block (changed with eo-tools/propose-update).
  *
@@ -9,6 +12,9 @@
  */
 
 namespace EoTools\Includes\Mcp\Abilities;
+
+use EoTools\Includes\Mcp\Eotools_Mcp_Proposals;
+use EoTools\Includes\Mcp\Eotools_Mcp_Seo_Changes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,11 +29,11 @@ class Eotools_Mcp_Ability_Update_Media extends Eotools_Mcp_Ability {
 	}
 
 	public function get_label() {
-		return __( 'Modifier des médias', 'eo-tools' );
+		return __( 'Proposer les textes des médias', 'eo-tools' );
 	}
 
 	public function get_description() {
-		return __( 'Modifie le texte alternatif, le titre et la légende de médias de la médiathèque (50 au plus par appel). Trouvez les images sans texte alternatif avec eo-tools/list-seo-issues (type "media_without_alt") et regardez chaque image avant de la décrire : le texte alternatif décrit ce que montre l\'image, en une phrase courte, sans « image de » ni bourrage de mots-clés ; vide pour une image purement décorative. Le texte de la médiathèque sert pour les images mises en avant et les nouvelles insertions ; les images déjà placées dans un contenu gardent le texte de leur bloc (eo-tools/propose-update pour les corriger).', 'eo-tools' );
+		return __( 'Propose le texte alternatif, le titre et la légende de médias de la médiathèque (50 au plus par appel). Les modifications attendent la validation de l\'utilisateur dans EO Tools > MCP > À valider : vous ne pouvez pas les appliquer. Proposer à nouveau pour le même média complète la proposition en attente. Trouvez les images sans texte alternatif avec eo-tools/list-seo-issues (type "media_without_alt") et regardez chaque image avant de la décrire : le texte alternatif décrit ce que montre l\'image, en une phrase courte, sans « image de » ni bourrage de mots-clés ; vide pour une image purement décorative. Le texte de la médiathèque sert pour les images mises en avant et les nouvelles insertions ; les images déjà placées dans un contenu gardent le texte de leur bloc (eo-tools/propose-update pour les corriger).', 'eo-tools' );
 	}
 
 	public function get_group() {
@@ -35,7 +41,7 @@ class Eotools_Mcp_Ability_Update_Media extends Eotools_Mcp_Ability {
 	}
 
 	public function get_risk() {
-		return self::RISK_WRITE;
+		return self::RISK_SENSITIVE;
 	}
 
 	public function get_input_schema() {
@@ -46,7 +52,7 @@ class Eotools_Mcp_Ability_Update_Media extends Eotools_Mcp_Ability {
 					'type'        => 'array',
 					'minItems'    => 1,
 					'maxItems'    => self::MAX_ITEMS,
-					'description' => __( 'Médias à modifier. Seuls les champs donnés changent.', 'eo-tools' ),
+					'description' => __( 'Médias à modifier. Seuls les champs donnés sont proposés.', 'eo-tools' ),
 					'items'       => array(
 						'type'                 => 'object',
 						'properties'           => array(
@@ -83,8 +89,8 @@ class Eotools_Mcp_Ability_Update_Media extends Eotools_Mcp_Ability {
 	}
 
 	public function execute( $input ) {
-		$updated = array();
-		$errors  = array();
+		$proposed = array();
+		$errors   = array();
 
 		foreach ( array_slice( (array) $input['items'], 0, self::MAX_ITEMS ) as $item ) {
 			$id    = isset( $item['id'] ) ? (int) $item['id'] : 0;
@@ -101,51 +107,51 @@ class Eotools_Mcp_Ability_Update_Media extends Eotools_Mcp_Ability {
 				continue;
 			}
 
+			// Checked now so that the AI hears about wrong values.
 			$changes = array();
-
 			if ( isset( $item['alt'] ) ) {
 				if ( wp_attachment_is_image( $id ) ) {
-					$alt = sanitize_text_field( (string) $item['alt'] );
-					update_post_meta( $id, '_wp_attachment_image_alt', wp_slash( $alt ) );
-					$changes['alt'] = $alt;
+					$changes['alt'] = sanitize_text_field( (string) $item['alt'] );
 				} else {
 					/* translators: %d: attachment ID. */
 					$errors[] = sprintf( __( 'Média %d : ce n\'est pas une image, texte alternatif ignoré.', 'eo-tools' ), $id );
 				}
 			}
-
-			$data = array();
 			if ( isset( $item['title'] ) && '' !== trim( (string) $item['title'] ) ) {
-				$data['post_title'] = sanitize_text_field( (string) $item['title'] );
+				$changes['title'] = sanitize_text_field( (string) $item['title'] );
 			}
 			if ( isset( $item['caption'] ) ) {
-				$data['post_excerpt'] = wp_kses_post( (string) $item['caption'] );
+				$changes['caption'] = wp_kses_post( (string) $item['caption'] );
 			}
-			if ( $data ) {
-				$result = wp_update_post( wp_slash( array_merge( array( 'ID' => $id ), $data ) ), true );
-				if ( is_wp_error( $result ) ) {
-					/* translators: 1: attachment ID, 2: error message. */
-					$errors[] = sprintf( __( 'Média %1$d : %2$s', 'eo-tools' ), $id, $result->get_error_message() );
-				} else {
-					$changes = array_merge(
-						$changes,
-						array_combine(
-							str_replace( array( 'post_title', 'post_excerpt' ), array( 'title', 'caption' ), array_keys( $data ) ),
-							array_values( $data )
-						)
-					);
-				}
+			if ( ! $changes ) {
+				continue;
 			}
 
-			if ( $changes ) {
-				$updated[] = array_merge( array( 'id' => $id ), $changes );
+			// Completes the pending change of the same media.
+			$key     = 'media:' . $id;
+			$pending = Eotools_Mcp_Seo_Changes::find( Eotools_Mcp_Seo_Changes::KIND_MEDIA, $key );
+			$data    = $pending ? $pending['data'] : array(
+				'id'      => $id,
+				'name'    => get_the_title( $media ),
+				'changes' => array(),
+				'before'  => Eotools_Mcp_Seo_Changes::media_snapshot( $id ),
+			);
+			$data['changes'] = array_merge( $data['changes'], $changes );
+
+			$stored = Eotools_Mcp_Seo_Changes::add( Eotools_Mcp_Seo_Changes::KIND_MEDIA, $key, $data );
+			if ( is_wp_error( $stored ) ) {
+				$errors[] = $stored->get_error_message();
+				break;
 			}
+
+			$proposed[] = array_merge( array( 'id' => $id ), $data['changes'] );
 		}
 
 		return array(
-			'updated' => $updated,
-			'errors'  => $errors,
-			'message' => $updated ? __( 'Médias mis à jour. Les images déjà placées dans un contenu gardent le texte alternatif de leur bloc.', 'eo-tools' ) : __( 'Aucun média modifié.', 'eo-tools' ),
+			'proposed'       => $proposed,
+			'errors'         => $errors,
+			'validation_url' => Eotools_Mcp_Proposals::admin_url(),
+			'message'        => $proposed ? __( 'Textes proposés, rien n\'a encore changé sur le site. Donnez le lien de validation à l\'utilisateur : il les applique ou les rejette depuis EO Tools > MCP > À valider. Les images déjà placées dans un contenu gardent le texte alternatif de leur bloc.', 'eo-tools' ) : __( 'Aucune modification proposée.', 'eo-tools' ),
 		);
 	}
 }
