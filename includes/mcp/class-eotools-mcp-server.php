@@ -68,12 +68,17 @@ class Eotools_Mcp_Server {
 		 */
 		$tools = (array) apply_filters( 'eo_tools_mcp_tools', array() );
 
+		$description = __( 'Outils EO Tools pour gérer les contenus de ce site WordPress.', 'eo-tools' );
+		if ( in_array( 'eo-tools/list-examples', $tools, true ) ) {
+			$description .= ' ' . __( 'Si l\'utilisateur demande ce que vous pouvez faire, appelez eo-tools/list-examples.', 'eo-tools' );
+		}
+
 		$result = $adapter->create_server(
 			self::SERVER_ID,
 			self::ROUTE_NAMESPACE,
 			self::ROUTE,
 			__( 'EO Tools', 'eo-tools' ),
-			__( 'Outils EO Tools pour gérer les contenus de ce site WordPress.', 'eo-tools' ),
+			$description,
 			EO_TOOLS_VERSION,
 			array( \WP\MCP\Transport\HttpTransport::class ),
 			\WP\MCP\Infrastructure\ErrorHandling\ErrorLogMcpErrorHandler::class,

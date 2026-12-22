@@ -44,6 +44,7 @@ class Eotools_Mcp_Abilities {
 	 */
 	public static function get_groups() {
 		$groups = array(
+			'help'     => __( 'Aide', 'eo-tools' ),
 			'content'  => __( 'Contenus', 'eo-tools' ),
 			'site'     => __( 'Modèles du site', 'eo-tools' ),
 			'styles'   => __( 'Styles et polices', 'eo-tools' ),
@@ -116,6 +117,7 @@ class Eotools_Mcp_Abilities {
 	 */
 	public static function get_summaries() {
 		return array(
+			'eo-tools/list-examples'           => __( 'Répond à « Que peux-tu faire pour moi ? » avec les exemples de l\'onglet « Que demander à l\'IA ? ».', 'eo-tools' ),
 			'eo-tools/list-posts'              => __( 'Parcourt vos articles et pages pour trouver un contenu.', 'eo-tools' ),
 			'eo-tools/get-post'                => __( 'Lit un article ou une page, avec ses blocs.', 'eo-tools' ),
 			'eo-tools/create-draft-post'       => __( 'Rédige un nouvel article, enregistré en brouillon.', 'eo-tools' ),
@@ -244,6 +246,7 @@ class Eotools_Mcp_Abilities {
 		}
 
 		$classes = array(
+			Abilities\Eotools_Mcp_Ability_List_Examples::class,
 			Abilities\Eotools_Mcp_Ability_List_Posts::class,
 			Abilities\Eotools_Mcp_Ability_Get_Post::class,
 			Abilities\Eotools_Mcp_Ability_Create_Draft_Post::class,
