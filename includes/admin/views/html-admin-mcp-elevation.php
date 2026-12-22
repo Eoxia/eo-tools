@@ -1,6 +1,6 @@
 <?php
 /**
- * "Autorisations" tab of EO Tools > MCP: temporary rights asked by the AI,
+ * "Accès et clés" tab of EO Tools > MCP: temporary rights asked by the AI,
  * approved by an administrator.
  *
  * @package EoTools

@@ -10,7 +10,9 @@ use EoTools\Includes\Admin\Eotools_Mcp_Page;
 use EoTools\Includes\Mcp\Eotools_Mcp_Abilities;
 use EoTools\Includes\Mcp\Eotools_Mcp_Adapter;
 use EoTools\Includes\Mcp\Eotools_Mcp_Ai_Drafts;
+use EoTools\Includes\Mcp\Eotools_Mcp_Connections;
 use EoTools\Includes\Mcp\Eotools_Mcp_Elevation;
+use EoTools\Includes\Mcp\Eotools_Mcp_Plugin_Settings;
 use EoTools\Includes\Mcp\Eotools_Mcp_Proposal_Types;
 use EoTools\Includes\Mcp\Eotools_Mcp_Proposals;
 use EoTools\Includes\Mcp\Eotools_Mcp_Seo_Changes;
@@ -22,10 +24,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$active_tab         = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'setup';
 $adapter_status     = Eotools_Mcp_Adapter::get_status();
 $adapter_version    = Eotools_Mcp_Adapter::get_version();
 $adapter_ready      = Eotools_Mcp_Adapter::STATUS_ACTIVE === $adapter_status;
+$default_tab        = $adapter_ready && Eotools_Mcp_Connections::has_used() ? 'examples' : 'setup';
+$active_tab         = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : $default_tab;
 $can_proceed        = Eotools_Mcp_Adapter::STATUS_NOT_INSTALLED === $adapter_status ? Eotools_Mcp_Adapter::can_install() : Eotools_Mcp_Adapter::can_activate();
 $clients            = Eotools_Mcp_Page::get_clients();
 $risk_levels        = Eotools_Mcp_Abilities::get_risk_levels();
@@ -43,7 +46,8 @@ $manual_url         = is_multisite() ? network_admin_url( 'plugin-install.php?s=
 
 $mcp_tabs = array(
 	'setup'     => array( 'label' => __( 'Mise en place', 'eo-tools' ) ),
-	'abilities' => array( 'label' => __( 'Abilities', 'eo-tools' ) ),
+	'examples'  => array( 'label' => __( 'Que demander à l\'IA ?', 'eo-tools' ) ),
+	'abilities' => array( 'label' => __( 'Permissions', 'eo-tools' ) ),
 	'snippets'  => array(
 		'label' => __( 'Snippets', 'eo-tools' ),
 		'count' => $waiting_snippets,
@@ -55,12 +59,22 @@ $mcp_tabs = array(
 );
 if ( Eotools_Mcp_Elevation::user_can() ) {
 	$mcp_tabs['elevation'] = array(
-		'label' => __( 'Autorisations', 'eo-tools' ),
-		'count' => $waiting_elevations,
+		'label' => __( 'Accès et clés', 'eo-tools' ),
+		'count' => $waiting_elevations + Eotools_Mcp_Plugin_Settings::count_needed_secrets(),
 	);
 }
 if ( ! isset( $mcp_tabs[ $active_tab ] ) ) {
-	$active_tab = 'setup';
+	$active_tab = $default_tab;
+}
+// These two tabs only show up when something waits in them, or when they are open
+// (link from the AI or an e-mail, message after a validation).
+if ( ! $pending_count && 'proposals' !== $active_tab ) {
+	unset( $mcp_tabs['proposals'] );
+}
+// A running authorization keeps its tab: it must stay easy to revoke.
+if ( isset( $mcp_tabs['elevation'] ) && ! $mcp_tabs['elevation']['count'] && 'elevation' !== $active_tab
+	&& ! Eotools_Mcp_Elevation::get_by_status( Eotools_Mcp_Elevation::STATUS_ACTIVE ) ) {
+	unset( $mcp_tabs['elevation'] );
 }
 ?>
 <div class="wrap eot-app eo-mcp-admin-wrapper">
@@ -77,6 +91,10 @@ if ( ! isset( $mcp_tabs[ $active_tab ] ) ) {
 	<?php elseif ( 'snippets' === $active_tab ) : ?>
 
 		<?php include EO_TOOLS_PATH . 'includes/admin/views/html-admin-mcp-snippets.php'; ?>
+
+	<?php elseif ( 'examples' === $active_tab ) : ?>
+
+		<?php include EO_TOOLS_PATH . 'includes/admin/views/html-admin-mcp-examples.php'; ?>
 
 	<?php elseif ( 'abilities' === $active_tab ) : ?>
 
@@ -200,6 +218,12 @@ if ( ! isset( $mcp_tabs[ $active_tab ] ) ) {
 			}
 		endif;
 		?>
+
+		<?php if ( Eotools_Mcp_Elevation::user_can() ) : ?>
+			<p class="eo-mcp-access-link">
+				<a href="<?php echo esc_url( Eotools_Admin_Ui::page_url( Eotools_Mcp_Page::PAGE_SLUG, array( 'tab' => 'elevation' ) ) ); ?>"><?php esc_html_e( 'Voir l\'historique des accès et les clés secrètes', 'eo-tools' ); ?></a>
+			</p>
+		<?php endif; ?>
 
 	<?php else : ?>
 

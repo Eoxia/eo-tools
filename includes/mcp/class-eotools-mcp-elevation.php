@@ -5,7 +5,7 @@
  *
  * 1. The AI asks (eo-tools/request-elevation): which plugins to activate or
  *    deactivate, why, for how long.
- * 2. An administrator approves in EO Tools > MCP > Autorisations, after typing
+ * 2. An administrator approves in EO Tools > MCP > Accès et clés, after typing
  *    their password again. Nothing is ever approved from the chat: anything
  *    written in a conversation can be read and reused by the AI.
  * 3. The grant only works for the connection that asked, only for the listed

@@ -910,3 +910,98 @@ h2.eo-mcp-group-title-ext {
 	object-fit: cover;
 	border-radius: 4px;
 }
+
+.eo-mcp-access-link {
+	margin-top: 28px;
+}
+
+/* Examples ("Que demander à l'IA ?") */
+.eo-mcp-effects {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 12px 20px;
+	margin: 20px 0 0;
+}
+
+.eo-mcp-effects dd {
+	margin: 6px 0 0;
+	color: var(--eot-muted);
+}
+
+.eo-mcp-effect {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.eo-mcp-effect.is-read {
+	background: #dbeafe;
+	color: #1d4ed8;
+}
+
+.eo-mcp-effect.is-draft {
+	background: #e2e8f0;
+	color: #334155;
+}
+
+.eo-mcp-effect.is-validate {
+	background: #d1fae5;
+	color: #065f46;
+}
+
+.eo-mcp-effect.is-direct {
+	background: #fef3c7;
+	color: #92400e;
+}
+
+.eo-mcp-examples {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+	gap: 20px;
+	margin-top: 24px;
+}
+
+.eo-mcp-topic {
+	margin-top: 0;
+	padding: 20px 24px 8px;
+}
+
+.eo-mcp-topic h2 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 16px;
+}
+
+.eo-mcp-topic h2 .dashicons {
+	color: var(--eot-accent);
+}
+
+.eo-mcp-topic ul {
+	margin: 8px 0 0;
+}
+
+.eo-mcp-topic li {
+	margin: 0;
+	padding: 14px 0;
+}
+
+.eo-mcp-topic li + li {
+	border-top: 1px solid var(--eot-border);
+}
+
+.eo-mcp-topic li p {
+	margin: 0 0 10px;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.eo-mcp-example-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}

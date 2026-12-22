@@ -8,7 +8,7 @@
  *
  * Changes are logged with their previous value, in the same log as the
  * WordPress settings. Secrets are typed by a human in EO Tools > MCP >
- * Autorisations and are never returned to the AI.
+ * Accès et clés and are never returned to the AI.
  *
  * @package EoTools
  */
@@ -209,6 +209,22 @@ class Eotools_Mcp_Plugin_Settings {
 		}
 
 		return $list;
+	}
+
+	/**
+	 * Secrets that block something the site uses until a human types them.
+	 *
+	 * @return int
+	 */
+	public static function count_needed_secrets() {
+		$count = 0;
+		foreach ( self::get_adapters() as $adapter ) {
+			if ( $adapter->is_available() ) {
+				$count += count( array_filter( array_keys( $adapter->get_secrets() ), array( $adapter, 'is_secret_needed' ) ) );
+			}
+		}
+
+		return $count;
 	}
 
 	/**

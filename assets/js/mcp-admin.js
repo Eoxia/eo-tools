@@ -60,6 +60,13 @@
 		return $block;
 	}
 
+	// Examples ("Que demander à l'IA ?" tab).
+	$( function () {
+		$( '[data-eo-mcp-copy]' ).on( 'click', function () {
+			copyText( this.getAttribute( 'data-eo-mcp-copy' ), $( this ) );
+		} );
+	} );
+
 	/* ---------------------------------------------------------------------
 	 * Configuration snippets
 	 * ------------------------------------------------------------------ */
